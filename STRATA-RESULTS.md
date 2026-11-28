@@ -46,26 +46,40 @@ llama.cpp reads prompts about 13% faster; Strata decodes about 11% faster. Neith
 knockout, and both are inside the range you would expect from two engines that solve the same
 problem with different memory strategies.
 
-## Where Strata falls off, and why it matters
+## The 128k cliff - and the one flag that removes it
 
-At a 131,072 window on the same card, Strata's automatic fit keeps only 8.96 GB of experts
-resident. Decode survives to about 73k and then collapses:
+At a 131,072 window on the same card, Strata's default KV format is fp16. The load line says what
+happens next:
 
-| prompt | llama.cpp (131,072 window) | Strata (131,072 window) |
-|---|---|---|
-| 49,569 / 49,631 | **1,534.2** / **69.4** | 1,212.5 / 59.5 |
-| 73,555 / 73,486 | **1,311.0** / **64.3** | 1,092.8 / 50.1 |
-| 98,047 / 97,932 | **989.0** / **49.1** | 954.1 / **14.1** |
+```
+Auto Host KV Offload (kv_fmt=0, 4.36 GiB free VRAM):
+global KV = 71936 VRAM + 59136 mapped host tokens (1848 MiB host RAM, max_ctx=131072)
+```
 
-That 14.1 is not a cold-cache artifact: the first run measured 13.9 and a warm re-run measured
-14.1. It is a real cliff between 73k and 98k, and it is the same mechanism this document already
-records for llama.cpp at large windows - once the working set no longer fits, paging costs more
-than the decode itself.
+**Every expert is already resident** (`experts=3072 GPU0 / 0 host` at all four budgets - the model
+has exactly 3072, so there is nothing left for a bigger expert budget to cache). The card is fully
+used; the 8.96 GB is simply the expert share after KV takes its part. Past ~72k tokens the KV tail
+lives in host RAM, and that is what the decode cliff actually is.
 
-**For a single user on a 16 GB card, llama.cpp is the better long-context engine.** Strata's
-strength is elsewhere: it holds the model as a shared serving pool, and its short-context decode
-is genuinely faster.
+Setting `--kv fp8` halves the KV and the offload disappears entirely (no "Auto Host KV Offload"
+line at all):
 
+| depth | llama.cpp | Strata fp16 KV | Strata fp8 KV |
+|---|---|---|---|
+| 49,631 | **1,534.2** / **69.4** | 1,212.5 / 59.5 | 1,229.5 / 60.7 |
+| 73,486 | **1,311.0** / **64.3** | 1,092.8 / 50.1 | 1,110.5 / 54.3 |
+| 97,932 | 989.0 / 49.1 | 954.1 / **14.1** | **1,001.1** / **49.3** |
+
+**Decode at 98k goes from 14.1 to 49.3 - a 3.5x recovery, and it now matches llama.cpp's 49.1.**
+Prefill crosses over too.
+
+So the earlier reading was wrong, and the correction matters: the cliff is **Strata's default KV
+format on a 16 GB card, not a limit of the engine**. At shallow and mid depths llama.cpp is still
+the faster engine (13-18% on prefill, 9-16% on decode); at the deepest prompt they tie.
+
+`--kv` accepts only `auto, fp8, fp16, k8v8, k8v4` on this engine. `int8` - llama.cpp's name for the
+same idea - is rejected, and `strata launch --kv int8` is silently ignored, which is how the first
+attempt at this measured nothing.
 
 ## Second experiment: one expert budget for all four
 
@@ -113,6 +127,9 @@ figure - KL 0.0479 against 0.1382 - not throughput.
   a comparison between files.
 - One run per cell, no repetitions, no seed spread. Differences under about 5% are noise here.
 - `--draft off`: speculative decoding was off on both engines, so these are raw decode figures.
+- The four-build table used Strata's default fp16 KV. At a 32k window the KV is small enough that
+  nothing is offloaded, so the comparison between builds is not affected - but a run at 128k on the
+  same defaults would measure the KV offload, not the build.
 - Their release notes claim "IQ3_S reads prompts about 2x faster" moving 0.1.70 to 0.1.71 on their
   hardware. Our figure neither confirms nor disputes it: we never ran the Inkling 0.1.70 engine.
 - Vision was off. Our builds support it, but the picture reader is not redistributed with them

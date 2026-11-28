@@ -79,10 +79,20 @@ llama.cpp cells above, every cell returning the planted passcode:
 | **IQ2_S**   | 1,674.0 / 63.6 | 1,480.5 / 61.4 |
 
 Against llama.cpp at the same 32,768 window, Strata reads prompts about 13% slower and decodes
-about 11% faster. At a 131,072 window the picture changes: Strata keeps only 8.96 GB of experts
-in VRAM and decode decays from 50 tok/s at 73k to **14** at 98k, where llama.cpp holds 49. **For
-long context on a 16 GB card, llama.cpp is the better engine; Strata's advantage is short-context
-decode and shared serving.**
+about 11% faster.
+
+**If you run these at 128k, set `--kv fp8`.** Strata's default fp16 KV overflows a 16 GB card past
+~72k tokens and offloads the tail to system RAM, which collapses decode from 50 tok/s to **14**.
+fp8 halves the KV, the offload disappears, and the numbers become:
+
+| depth | llama.cpp | Strata, default KV | Strata, `--kv fp8` |
+|---|---|---|---|
+| 49,631 | **1,534** / **69.4** | 1,212 / 59.5 | 1,230 / 60.7 |
+| 73,486 | **1,311** / **64.3** | 1,093 / 50.1 | 1,111 / 54.3 |
+| 97,932 | 989 / 49.1 | 954 / **14.1** | **1,001** / **49.3** |
+
+llama.cpp is still the faster engine at shallow and mid depths; at the deepest prompt the two are
+level. The cliff was a configuration default, not an engine limit.
 
 Read those four rows as *each build as Strata would run it*, not as a comparison between files:
 its automatic sizing gave each one a different expert budget (8.96 / 8.20 / 7.46 / 6.70 GB).
