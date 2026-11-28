@@ -3,11 +3,6 @@
 *.logits
 __pycache__/
 *.pyc
-*.gguf
-*.bin
-*.logits
-__pycache__/
-*.pyc
 deep-req-*.json
 deep-resp-*.json
 srv-*.log
@@ -16,7 +11,6 @@ probe-*.log
 seat-local.log
 strata-*.log
 llama-*.log
-srv-*.log
 ladder*.json
 strata-deep-*.json
 *-deep-*.json

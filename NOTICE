@@ -1,11 +1,14 @@
 Inkling-2-Mini-Hotwire
 ======================
 
+Copyright 2026 nier-miss (for original build scripts, verification tools, and
+documentation in this repository).
+
 This is an unofficial derivative work. It is not affiliated with, endorsed by or
 sponsored by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org. The name
 "Inkling" is used only to identify the base model this was built from.
 
-It contains material from four upstream projects:
+The distributed GGUF weights contain material from three upstream projects:
 
   Thinking Machines Lab - Inkling-2-Mini (original model weights)
       https://huggingface.co/thinkingmachines/Inkling-2-Mini
@@ -15,8 +18,10 @@ It contains material from four upstream projects:
       https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
       Apache License, Version 2.0.
       GSQ scalar quantisation and RCO per-tensor type allocation. In every file
-      released here, 684 of the 704 tensors are theirs and are byte-identical to
-      the file they came from.
+      released here, 684 of the 704 tensors are theirs and their tensor data is
+      byte-identical to the file they came from. The vision projector tested for
+      compatibility (mmproj-Inkling-2-Mini-BF16.gguf, 641,806,176 B) also came
+      from this repository and is NOT redistributed here.
 
   SC117 - Inkling-2-Mini-abliterated-FIT-GGUF
       https://huggingface.co/SC117/Inkling-2-Mini-abliterated-FIT-GGUF
@@ -26,22 +31,28 @@ It contains material from four upstream projects:
       output projection of layers 4-23. The values written into the 20 replaced
       tensors of each file are theirs.
 
+Non-distributed evaluation reference:
+
   ggml-org - Inkling-2-Mini-GGUF
       https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF
-      No separate licence is declared for that repository. It is a quantised
-      conversion of thinkingmachines/Inkling-2-Mini, so the base model's Apache
-      License 2.0 governs it. The vision projector is NOT redistributed here; take
-      it from ggml-org if you need it.
+      Used solely as the BF16 KL-divergence reference (Inkling-2-Mini-BF16.gguf).
+      No files from this repository are redistributed here.
+
+Third-party code attribution:
+
+  kquants.py incorporates GGML quantisation block layouts and the IQ4_XS lookup
+  grid from gguf-py / llama.cpp (Copyright (c) 2023-2025 The ggml authors, MIT
+  License). The full MIT licence text is included in LICENSES/MIT-ggml.txt.
 
 WHAT WAS CHANGED, per section 4(b) of the License
 -------------------------------------------------
-Changes made 2026-11-27 and 2026-11-28. The same dates are recorded in each file's metadata
-under hotwire.revision, and in PROVENANCE.json.
+Weights rebuilt 2026-11-27/28; GGUF headers retagged 2026-11-28 (recorded in
+each file's metadata as hotwire.revision = 2026-11-28, and in PROVENANCE.json).
 In each .gguf file: 20 of 704 tensors - blk.4 through blk.23, attn_output.weight -
 have been replaced with the abliterated values and stored at Q6_K or a
-higher-precision type. Every other tensor is byte-identical to the ISTA-DASLab
-file the build started from. The build scripts and documentation in the
-accompanying repository are original work by nier-miss.
+higher-precision type. The data of every other tensor (684 of 704) is
+byte-identical to the ISTA-DASLab file the build started from. The build scripts
+and documentation in the accompanying repository are original work by nier-miss.
 
 The file metadata records this too: general.name, general.finetune,
 general.description and the hotwire.* keys state what was changed and what it

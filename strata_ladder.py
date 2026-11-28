@@ -2,20 +2,22 @@ import os
 """Matched-depth ladder against the llama.cpp figures, same prompt generator.
 
 llama.cpp IQ3_S measured (window 131072, q8 KV, projector off):
-    49,569 tok -> 1,534.2 / 69.4
-    73,555 tok -> 1,311.0 / 64.3
-    98,047 tok ->   989.0 / 49.1
+    49,569 tok -> 1,533.6 / 69.4
+    73,555 tok -> 1,311.2 / 64.3
+    98,047 tok ->   988.9 / 49.1
 
 This walks the same depths on Strata so the two engines can be compared cell for cell.
+Usage: strata_ladder.py [output.json]
 """
 import json
 import random
+import sys
 import urllib.request
 
 URL = "http://127.0.0.1:8080/v1/chat/completions"
 MODEL = "inkling-2-mini-custom-inkling-2-mini-hotwire-iq3-s"
 PER_LINE = 26.91          # calibrated on this server: 200 lines -> 5,382 tokens
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "strata-ladder.json")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "strata-ladder.json")
 
 
 def build(nlines, seed=11):

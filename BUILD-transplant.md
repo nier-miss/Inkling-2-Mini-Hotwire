@@ -1,8 +1,13 @@
+> **Historical development notes (superseded).** This file records the initial in-place patch builds
+> (before the Q6_K rebuild rule and metadata retag). File sizes here are pre-rebuild, and the 196k /
+> 212k / 229k / 262k context figures came from an earlier setup and are withdrawn in `README.md` §8 and §11.
+> See `README.md` and `SHA256SUMS` for the shipped builds.
+
 # BUILD - Inkling-2-Mini IQ3_S abliterated transplant
-Built 2026-11-27 on rig 1 by Nier.
+Built 2026-11-27.
 
 ## What it is
-ISTA-DASLab's GSQ-RCO IQ3_S GGUF (aligned, 99.2% of base) with SC117's 20 abliterated
+ISTA-DASLab's GSQ-RCO IQ3_S GGUF (aligned) with SC117's 20 abliterated
 attention-output tensors spliced into it. Nothing else touched.
 
 ## Why a transplant instead of an abliteration
@@ -10,7 +15,7 @@ Abliterating from scratch needs the BF16 base (~53 GB, transformers PR #51050 fo
 `inkling2_loop`) and then a full requantisation, which would throw away ISTA's GSQ
 per-tensor allocation. Transplanting 20 tensors keeps GSQ on 684 of 704 tensors.
 
-## Method (all on rig 1, no PyTorch)
+## Method (no PyTorch)
 1. Read SC117's Q6_K GGUF header over HTTP Range (40 MB) - no 21.9 GB download.
 2. Range-fetched only the 20 `blk.4..23.attn_output.weight` blocks (5,806,080 B each,
    116 MB total, 11 s).
@@ -57,7 +62,7 @@ The slot type map is different and includes one type that had no encoder: **IQ4_
 against its decoder (136-byte block: d fp16, scales_h u16, scales_l[4], qs[128]; 16-entry non-linear
 grid). Round-trip gate on a real block: 7.31%.
 
-## Validator changes (the fix Jon asked for)
+## Validator changes
 - sizes now come from gguf's own `GGML_QUANT_SIZES`, never a hand-written table - that table is what
   caused the Q8_0 failure on build 1 (34 bytes assumed per 256 elements; the true value is 272,
   because Q8_0 blocks are 32 elements wide)

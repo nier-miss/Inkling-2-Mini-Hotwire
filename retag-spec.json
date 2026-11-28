@@ -37,5 +37,18 @@
    "hotwire.source.base": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
    "hotwire.source.ablation": "SC117/Inkling-2-Mini-abliterated-FIT-GGUF"
   }
+ },
+ {
+  "file": "Inkling-2-Mini-Hotwire-IQ2_S.gguf",
+  "kv": {
+   "general.name": "Inkling 2 Mini Hotwire IQ2_S",
+   "general.basename": "Inkling-2-Mini-Hotwire",
+   "general.finetune": "Hotwire abliteration transplant",
+   "hotwire.revision": "2026-11-28",
+   "hotwire.modified.tensors": "20/704",
+   "hotwire.source.base": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+   "hotwire.source.ablation": "SC117/Inkling-2-Mini-abliterated-FIT-GGUF",
+   "general.description": "Modified from ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF: 20 of 704 tensors (blk.4-23.attn_output.weight) replaced with SC117 abliterated values and stored at Q6_K or better; the other 684 tensors are unchanged. Unofficial modification, not affiliated with or endorsed by Thinking Machines Lab, ISTA-DASLab or SC117."
+  }
  }
 ]

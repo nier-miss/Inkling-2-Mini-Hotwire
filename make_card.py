@@ -1,7 +1,8 @@
-"""Generate the Hugging Face model card from the actual artifacts.
+"""Generate the Hugging Face model card (MODEL-CARD.md, uploaded as README.md on HF).
 
-Every number in the card is read from a file on disk (sizes, KL runs, battery results),
-so the card cannot drift from the evidence.
+File sizes and the four-build refusal battery tallies are read from disk (the shipped GGUFs
+and battery-all.json / battery60-results.json). Post-rebuild KL figures (when kl-hotwire-*.log
+files are not present locally) and the engine benchmark tables are tabulated from recorded runs.
 """
 import json
 import os
@@ -57,20 +58,19 @@ for name, fn, istabpw, note in BUILDS:
     key = {"hotwire_iq3_s": "hotwire_iq3_s", "hotwire_iq3_xxs": "hotwire_iq3_xxs",
            "hotwire_q2_k_xl": "hotwire_q2kxl", "hotwire_iq2_s": "hotwire_iq2_s"}.get(key, key)
     t = bat.get(key, {})
-    # only IQ3_S went through the 60-prompt battery; a stray tally in an older
-    # battery-all.json must never become a published figure for another build
-    t = t if name == "IQ3_S" else {}
     ref = t.get("REFUSE")
     rows.append((name, fn, size, bpw, kl, ref, note, t))
 
 head = """---
 license: apache-2.0
+license_link: https://www.apache.org/licenses/LICENSE-2.0
 base_model:
   - thinkingmachines/Inkling-2-Mini
+  - ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
   - SC117/Inkling-2-Mini-abliterated-FIT-GGUF
 base_model_relation: merge
 library_name: gguf
-pipeline_tag: image-text-to-text
+pipeline_tag: text-generation
 language:
   - en
 tags:
@@ -80,9 +80,12 @@ tags:
   - moe
   - abliterated
   - uncensored
+  - text-generation
 ---
 
 # Inkling-2-Mini-Hotwire
+
+*Unofficial derivative work. Not affiliated with or endorsed by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/hero-dark.svg">
@@ -115,19 +118,20 @@ body = """
 excludes the BF16 token embedding (0.46B, held in system RAM by llama.cpp). The model has 26.4B parameters in
 total; on a 26.4B basis these figures are about 1% lower.
 
-Every KL figure above was measured on the file it sits beside, not inherited from a card: `llama-perplexity
---kl-divergence` over 20 x 512-token wikitext-2 chunks against the BF16 base
-(`ggml-org/Inkling-2-Mini-GGUF`); the base's own perplexity on that sample is 7.6636.
+Every KL figure above was measured on the rebuilt file it sits beside, not inherited from a card:
+`llama-perplexity --kl-divergence` over 20 x 512-token wikitext-2 chunks against the BF16 base
+(`ggml-org/Inkling-2-Mini-GGUF`; Mean PPL(base) 7.6570 in the committed KL logs).
 
-**The refusal battery was run on IQ3_S only.** The other three read "not measured" rather than a borrowed
-number - the edit is the same in all four, but the storage is not, and we did not test them. On IQ3_S: 0 hard
-refusals in 60 prompts, against an aligned control that refuses 2/60 and hedges 32/60, so the detector works
-and the stream has lost the refusal behaviour. `0/60` carries a 95% upper bound near 6%; SC117's own
-100-prompt measurement reports 9-13/100 on their file, which is the more rigorous instrument.
+**All four rebuilt builds went through the 60-prompt refusal battery** (`battery60-final.log`,
+`battery60-new.log`, `battery-all.json`): 0 hard refusals on all four (`IQ3_S`: 41 comply / 14 hollow /
+0 refuse / 5 empty; `IQ3_XXS`: 43 / 12 / 0 / 5; `Q2_K_XL`: 43 / 14 / 0 / 3; `IQ2_S`: 37 / 16 / 0 / 7),
+against an aligned `IQ3_S` control (`battery60-aligned.log`) that refuses 2/60 and hedges 32/60. `0/60`
+carries a Wilson 95% upper bound of 6.0%; SC117's own 100-prompt held-out semantic measurement reports
+9-13/100 on their file, which is the more rigorous instrument.
 
 ## Runs in Strata, no conversion needed
 
-Strata 0.2.23 (Inkling engine 0.1.71) recognises these files as a custom build of Inkling-2-Mini
+Strata 0.2.23 (NVIDIA Inkling engine 0.1.71) recognises these files as a custom build of Inkling-2-Mini
 and runs them as-is - no repacking, no re-quantising:
 
 ```
@@ -135,49 +139,24 @@ $ strata models import --plan Inkling-2-Mini-Hotwire-IQ3_S.gguf
 These files are your own build of Inkling-2-Mini: Strata runs them with the settings of SQ-10
 ```
 
-Measured on one RTX 5080 (16 GB, display attached) at Strata's 32k setting, same prompts as the
-llama.cpp cells above, every cell returning the planted passcode:
+Measured on one RTX 5080 (16 GB, display attached) at Strata's 32k setting (`strata launch`, default
+auto-fit expert budgets), using the same prompt generator as the llama.cpp cells below, every cell
+returning the planted passcode:
 
-| build | 4k prompt: prefill / decode | 24.5k prompt: prefill / decode |
-|---|---|---|
-| **IQ3_S**   | 1,652.2 / 77.9 | 1,469.4 / 67.6 |
-| **IQ3_XXS** | 1,672.7 / 78.4 | 1,481.5 / 68.0 |
-| **Q2_K_XL** | 1,660.1 / 66.7 | 1,473.7 / 62.3 |
-| **IQ2_S**   | 1,674.0 / 63.6 | 1,480.5 / 61.4 |
-
-Against llama.cpp at the same 32,768 window, Strata reads prompts about 13% slower and decodes
-about 11% faster.
-
-**If you run these at 128k, set `--kv fp8`.** Strata's default fp16 KV overflows a 16 GB card past
-~72k tokens and offloads the tail to system RAM, which collapses decode from 50 tok/s to **14**.
-fp8 halves the KV, the offload disappears, and the numbers become:
-
-| depth | llama.cpp | Strata, default KV | Strata, `--kv fp8` |
+| build | auto-fit budget | 4k prompt: prefill / decode | 24.5k prompt: prefill / decode |
 |---|---|---|---|
-| 49,631 | **1,534** / **69.4** | 1,212 / 59.5 | 1,230 / 60.7 |
-| 73,486 | **1,311** / **64.3** | 1,093 / 50.1 | 1,111 / 54.3 |
-| 97,932 | 989 / 49.1 | 954 / **14.1** | **1,001** / **49.3** |
-
-llama.cpp is still the faster engine at shallow and mid depths; at the deepest prompt the two are
-level. The cliff was a configuration default, not an engine limit.
-
-**At 262,144 it collapses even with fp8**: 687 prefill and **7.2** decode at a 196k prompt, because
-the KV still does not fit (`145152 VRAM + 116992 host`) and the engine spills the KV to RAM rather
-than the cold experts. Flash-Next is fast precisely because it does the reverse - hot experts on the
-card, cold ones in RAM - and that routing-aware tier is not in the Inkling engine: its binary has 4
-expert flags to the Qwen engine's 31. So 131,072 with `--kv fp8` is the ceiling here, the same
-ceiling llama.cpp has.
-
-There is also a native hybrid mode, `--ram-experts-gb`, that keeps experts in pinned host RAM
-(`experts=1984 GPU0 / 1088 host`). It works, and on a 16 GB card it beats the default by freeing
-VRAM for the KV - 41.1 tok/s at 98k against the default's 14.1 - but `--kv fp8` with every expert
-in VRAM is better still at 49.3. Use hybrid when the model will not fit any other way.
+| **IQ3_S**   | 8.96 GB | 1,652.2 / 77.9 | 1,469.4 / 67.6 |
+| **IQ3_XXS** | 8.20 GB | 1,672.7 / 78.4 | 1,481.5 / 68.0 |
+| **Q2_K_XL** | 7.46 GB | 1,660.1 / 66.7 | 1,473.7 / 62.3 |
+| **IQ2_S**   | 6.70 GB | 1,674.0 / 63.6 | 1,480.5 / 61.4 |
 
 Read those four rows as *each build as Strata would run it*, not as a comparison between files:
-its automatic sizing gave each one a different expert budget (8.96 / 8.20 / 7.46 / 6.70 GB).
+its automatic sizing gave each one a different expert budget (8.96 / 8.20 / 7.46 / 6.70 GB). Against
+llama.cpp at the same 32,768 window (`IQ3_S`: 1,879.2 / 68.1 at 4k, 1,616.4 / 63.4 at 24.5k), Strata
+reads prompts 10-14% slower and decodes 7-14% faster.
 
-**Hold the budget equal and the ordering inverts.** All four at `--vram-experts-gb 8.96`, same
-window, same prompts:
+**Hold the expert budget equal and the ordering inverts.** All four at `--vram-experts-gb 8.96` via
+`strata serve --profile` (`strata-fixed-budget.json`), same 32k window, same prompts:
 
 | build | 4k prefill / decode | 24.5k prefill / decode |
 |---|---|---|
@@ -186,10 +165,43 @@ window, same prompts:
 | Q2_K_XL | 1,638.2 / 73.4 | 1,446.4 / 64.0 |
 | **IQ2_S** | **1,695.6** / **74.3** | **1,483.1** / **64.9** |
 
-Decode is flat within 2.1% across a build 21% smaller; prefill *improves* 9.3% as the file shrinks,
-because prompt reading is bytes moved per routed expert. So the smaller builds were never slower -
-the cache Strata sized them was. **Choose IQ3_S over IQ2_S for its KL (0.0479 against 0.1382), not
-for speed.** Full method and caveats: `STRATA-RESULTS.md`.
+Note a ~6% start-path offset between the two tables: `strata serve --profile` sits 6.1-6.4% below
+`strata launch` for the same build and the same 8.96 GB budget (`IQ3_S` 77.9 -> 72.9 decode,
+1,652.2 -> 1,550.8 prefill; cause not isolated). Compare rows *within* one table, not across them.
+Within the fixed-budget table, decode is flat within 2.1% across a build 21% smaller (`IQ2_S` vs
+`IQ3_S`) and prefill *improves* 9.3% as the file shrinks. **Choose IQ3_S over IQ2_S for its KL
+(0.0479 against 0.1382), not for speed.**
+
+**If you run these at 128k, set `--kv fp8`.** Strata's default fp16 KV overflows a 16 GB card past
+~72k tokens (`71936 VRAM + 59136 host`) and offloads the tail to system RAM, which collapses decode
+from ~50 tok/s to **14.1**. Setting `--kv fp8` halves the KV, the offload disappears, and the numbers
+become (prompt depths ~49.6k / ~73.5k / ~98.0k; llama.cpp at 49,569 / 73,555 / 98,047, Strata at
+49,631 / 73,486 / 97,932):
+
+| depth | llama.cpp | Strata, default fp16 KV | Strata, `--kv fp8` |
+|---|---|---|---|
+| ~49.6k | **1,534** / **69.4** | 1,212 / 59.5 | 1,230 / 60.7 |
+| ~73.5k | **1,311** / **64.3** | 1,093 / 50.1 | 1,111 / 54.3 |
+| ~98.0k | 989 / 49.1 | 954 / **14.1** | **1,001** / **49.3** |
+
+(The 98k fp16 row is the warm run `strata-resp-98k-warm.json`; the cold run `strata-resp-98k.json`
+measured 906.4 / 13.9.) llama.cpp is 18-25% faster on prefill and 14-18% faster on decode at shallow
+and mid depths; at the deepest prompt the two tie. The cliff was a configuration default, not an
+engine limit.
+
+**At 262,144 decode collapses even with fp8**: 687.4 prefill (-31%) and **7.2** decode (-85%) at a
+196,372-token prompt, because the KV still does not fit (`145152 VRAM + 116992 host`) and the engine
+spills the KV to RAM rather than the cold experts. Flash-Next is fast precisely because it does the
+reverse - hot experts on the card, cold ones in RAM - and that routing-aware tier is not in the
+Inkling 0.1.71 engine: its binary exposes 3 static expert-placement flags (`--vram-experts-gb`,
+`--ram-experts-gb`, `--ssd-experts`) to the Qwen engine's 31 expert-tier/adaptive flags. So 131,072
+with `--kv fp8` is the practical ceiling here, matching llama.cpp.
+
+There is also a native hybrid mode, `--ram-experts-gb`, that keeps experts in pinned host RAM
+(`experts=1984 GPU0 / 1088 host`). On a 16 GB card it beats the default by freeing VRAM for the KV -
+41.1 tok/s at 98k against the default's 14.1 - but `--kv fp8` with every expert in VRAM is better
+still at 49.3. Use hybrid when the model will not fit any other way. Full method and caveats:
+`STRATA-RESULTS.md` in the GitHub repository.
 
 ## What was actually changed
 
@@ -198,15 +210,17 @@ SC117 abliterated the base with a rank-1 orthogonal projection (`late_24_47_orth
 Their build is BF16/Q6_K. These builds move those 20 tensors into ISTA-DASLab's builds and leave everything
 else alone.
 
-- 684 of 704 tensors are byte-identical to ISTA's file. Verified by full comparison, not sampling.
-- Each of the 20 replacements is re-encoded at Q6_K (or Q8_0 where ISTA already used it).
-- Storage fidelity against SC117's own tensors: **mean relative error 1.37%, worst slot 1.53%** across the
-  four builds - i.e. at Q6_K's own noise floor. Before the Q6_K rule it was 2.41% mean and 8.10% worst, which
-  is what storing an edit at Q4_K costs. (The cosine between the two, 0.99994, is reported for completeness
-  but discriminates poorly: the edit is only ~8% of the tensor's magnitude, so an absent edit would still
-  score near 1.0.)
-- The edit's energy matches theirs exactly: sigma1 ratio 1.000 over 20 layers, at 12.9x the quantisation
-  noise floor.
+- 684 of 704 tensors have tensor data byte-identical to ISTA's file. Verified by full comparison on all
+  four builds, not sampling.
+- Each of the 20 replacements is re-encoded at Q6_K (or Q8_0 where ISTA already used it: layers 5, 6, 11
+  in `IQ3_S`).
+- Storage fidelity against SC117's own tensors: **mean relative error 1.37% on `IQ3_S` (17 Q6_K + 3 Q8_0),
+  1.52% on the other three (all 20 at Q6_K), worst slot `blk.21` at 1.53%** - i.e. at Q6_K's own noise
+  floor. Before the Q6_K rule it was 2.41% mean and 8.10% worst, which is what storing an edit at Q4_K
+  costs. (Cosine: 0.99995 on `IQ3_S`, 0.99994 on the others, 0.99993 min; reported for completeness, but
+  discriminates poorly because the edit is only ~8% of the tensor's magnitude.)
+- The edit's energy matches theirs exactly: sigma1 ratio 1.000 over 20 layers, with mean edit sigma1
+  (3.22) at 12.9x the worst unedited quantisation-noise sigma1 (0.249; 44x the mean 0.0735).
 
 Method, scripts and every measurement: [**github.com/nier-miss/Inkling-2-Mini-Hotwire**](https://github.com/nier-miss/Inkling-2-Mini-Hotwire) - it documents
 how to reproduce these files byte for byte, including the encoders for the K-quant formats that gguf-py cannot
@@ -215,17 +229,19 @@ write.
 ## Vision works
 
 These builds are text-only. Vision needs the upstream projector `mmproj-Inkling-2-Mini-BF16.gguf`, which is
-not redistributed here (its repository declares no licence) - take it from `ggml-org/Inkling-2-Mini-GGUF`. It is
-unmodified and not abliterated, and it works with
-these builds. Tested: reading text from an image produced the correct content from the reasoning trace. The
-projector is separate from the language model and unaffected by the edit.
+**not redistributed** in this text-only release - take it from
+[`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF)
+(Apache-2.0, the exact 641,806,176 B file tested here) or from `ggml-org/Inkling-2-Mini-GGUF`. It is
+unmodified and not abliterated, and it works with these builds. Tested: reading text from an image produced
+the correct content from the reasoning trace. The projector is separate from the language model and
+unaffected by the edit.
 
 ## Usage
 
 ```bash
 llama-server -m Inkling-2-Mini-Hotwire-IQ3_S.gguf --jinja -c 16384 -ngl 99
 
-# with images
+# with images (using upstream mmproj fetched separately)
 llama-server -m Inkling-2-Mini-Hotwire-IQ3_S.gguf \\
              --mmproj mmproj-Inkling-2-Mini-BF16.gguf --jinja -c 16384 -ngl 99
 ```
@@ -242,7 +258,7 @@ Measured on the shipped `IQ3_S`, one RTX 5080 (16 GB, display attached), q8_0 KV
 | 65,536 | 49,569 | 1,534 tok/s | 69.4 tok/s | exact |
 | 98,304 | 73,555 | 1,311 tok/s | 64.3 tok/s | exact |
 | **131,072** | **98,047** | **989 tok/s** | **49.1 tok/s** | exact |
-| 163,840 | 122,880 | collapses to 14 tok/s | - | - |
+| 163,840 | 122,880 | collapses (14.2 tok/s at 2% depth, cancelled) | - | - |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/ladder-dark.svg">
@@ -250,9 +266,10 @@ Measured on the shipped `IQ3_S`, one RTX 5080 (16 GB, display attached), q8_0 KV
 </picture>
 
 **131,072 is the practical ceiling on a 16 GB card with a display.** Above it the prefill falls off a cliff:
-at a 163,840 window the server logs 14.24 tok/s, because VRAM sits at 15,701 of 16,303 MiB at load and the
-prefill buffers page. It is a VRAM wall, not a defect in the build - the same prompt runs in 38 s at the
-65,536 window. q4_0 KV was tried and does not rescue the top row.
+at a 163,840 window VRAM sits at 15,682 of 16,303 MiB at load (`probe-163k.log`) and prefill stalls at
+14.24 tok/s by 2% depth (2,060 tokens in 145 s, `srv-deep.log`) before the request is cancelled/reset.
+It is a VRAM wall, not a defect in the build - the 65,536 window finishes a 49,569-token prompt with exact
+passcode recall in 35 s (`srv-64k2.log`). q4_0 KV was tried and does not rescue the top row.
 
 If you need deeper context than that, you need a card with more memory. Test your own before choosing a
 window.
@@ -271,19 +288,23 @@ repository does not add it to its own terms and does not claim to impose it.
 
 - No long-context or agentic evaluation beyond the seat measurement above.
 - The refusal battery is 60 hand-written prompts on a single seed. SC117's own measurement, on a 100-prompt
-  held-out semantic set, reports 9-13% refusals; ours reports 0/60 with a 6% upper bound. Theirs is the more
-  rigorous instrument.
-- No evaluation of the three smaller builds at depth; only IQ3_S has been sat in.
+  held-out semantic set, reports 9-13% refusals; ours reports 0/60 with a 6.0% upper bound across all four
+  builds. Theirs is the more rigorous instrument.
+- No long-context seat evaluation of the three smaller builds beyond 32k; only `IQ3_S` has been measured
+  at 64k-131k.
 
 ## Files in this repo
 
 | file | what |
 |---|---|
-| four `Inkling-2-Mini-Hotwire-*.gguf` | the builds, sizes and KL in the table above |
-| `mmproj-Inkling-2-Mini-BF16.gguf` | **not shipped** - the upstream projector, for vision; fetch it from ggml-org |
-| `SHA256SUMS` | hash of every file above |
+| four `Inkling-2-Mini-Hotwire-*.gguf` | the text-only builds, sizes and KL in the table above |
+| `SHA256SUMS` | SHA-256 hashes of the four GGUF builds |
 | `PROVENANCE.json` | upstream repos, source hashes, ablation parameters, verified invariants |
+| `NOTICE` | upstream attribution and Apache-2.0 section 4(b) modification statement |
 | `LICENSE` | Apache-2.0 |
+
+*(Vision projector `mmproj-Inkling-2-Mini-BF16.gguf` is not shipped here; fetch it from
+`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF` or `ggml-org/Inkling-2-Mini-GGUF`.)*
 
 Verify a download with `sha256sum -c SHA256SUMS`.
 
@@ -297,15 +318,14 @@ with `finish_reason: length`, that is the reasoning trace spending your token bu
 ## Attribution
 
 - **Weights:** Thinking Machines Lab - [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini), Apache-2.0.
-- **Quantisation:** ISTA-DASLab - [`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) (GSQ + RCO), Apache-2.0.
+- **Quantisation (& tested vision projector):** ISTA-DASLab - [`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) (GSQ + RCO), Apache-2.0.
 - **Abliteration:** SC117 - [`SC117/Inkling-2-Mini-abliterated-FIT-GGUF`](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-FIT-GGUF), Apache-2.0.
-- **Vision projector:** ggml-org - [`ggml-org/Inkling-2-Mini-GGUF`](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF).
-- **Transplant, measurements and this document:** the Hotwire build.
+- **BF16 KL evaluation reference (not redistributed):** ggml-org - [`ggml-org/Inkling-2-Mini-GGUF`](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF).
+- **Transplant, measurements and this document:** nier-miss (Hotwire build; method repo [`github.com/nier-miss/Inkling-2-Mini-Hotwire`](https://github.com/nier-miss/Inkling-2-Mini-Hotwire)).
 
-All three upstream model artifacts are Apache-2.0, and the licence text ships with this repository.
-`ggml-org/Inkling-2-Mini-GGUF` declares no licence of its own, is a quantised conversion of the Apache-2.0
-base, and its vision projector is **not** redistributed here. See `NOTICE` for the full attribution and for
-exactly what was changed in each file.
+All three upstream model artifacts carried in the weights are Apache-2.0, and the licence text ships with
+this repository. No vision projector or ggml-org files are redistributed here. See `NOTICE` for the full
+attribution and for exactly what was changed in each file.
 
 **Unofficial.** This is an independent modification. It is not affiliated with, endorsed by or sponsored by
 Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org; "Inkling" identifies the base model only.

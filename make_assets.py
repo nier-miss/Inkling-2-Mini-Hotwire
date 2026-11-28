@@ -80,7 +80,7 @@ def stats(t, tag):
         ("4", "quantisations", "9.0 - 11.4 GB"),
         ("20 / 704", "tensors replaced", "684 byte-identical"),
         ("0.0479", "KL vs BF16 base", "IQ3_S, wikitext"),
-        ("0 / 60", "hard refusals", "control refuses 2 / 60"),
+        ("0 / 60", "hard refusals", "all 4 builds (ctrl 2/60)"),
     ]
     x0, gap, w = 24, 12, 282
     out = []
@@ -98,7 +98,7 @@ def stats(t, tag):
   <rect width="1200" height="176" fill="{t['bg']}"/>
 {body}
   <text x="24" y="168" fill="{t['muted']}" opacity="0.7" font-family="ui-monospace,monospace" font-size="11">
-    every figure measured on the shipped files - see the model card for method</text>
+    measured on the shipped files - see the model card for method and caveats</text>
 </svg>
 '''
 
@@ -122,7 +122,7 @@ def ladder(t, tag):
     for i, (w, p) in enumerate(pts):
         c = t["hot"] if i < 3 else t["hot2"]
         dots.append(f'  <circle cx="{px(w):.1f}" cy="{py(p):.1f}" r="6" fill="{c}"/>')
-        label = f"{p:.0f}" if p >= 100 else f"{p:.1f}"
+        label = f"{p:.0f}" if p >= 100 else f"{p:.1f}*"
         dots.append(f'  <text x="{px(w):.1f}" y="{py(p)-14:.1f}" fill="{c}" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">{label}</text>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Prefill falls off a cliff above a 131072 window">
   <rect width="{W}" height="{H}" fill="{t['bg']}"/>
@@ -132,7 +132,7 @@ def ladder(t, tag):
             stroke="{t['hot2']}" stroke-width="3" stroke-dasharray="6 6"/>
 {"".join(chr(10)+d for d in dots)}
   <text x="{x0}" y="30" fill="{t['fg']}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Prefill tok/s against window &#183; RTX 5080 16 GB, display attached</text>
-  <text x="{px(163840):.1f}" y="{py(14.24)+34:.1f}" fill="{t['hot2']}" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">VRAM wall</text>
+  <text x="{px(163840):.1f}" y="{py(14.24)+34:.1f}" fill="{t['hot2']}" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">VRAM wall (*2% depth, cancelled)</text>
 </svg>
 '''
 

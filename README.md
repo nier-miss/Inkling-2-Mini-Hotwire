@@ -1,9 +1,13 @@
 # Inkling-2-Mini-Hotwire
 ### SC117's abliterated weights, hotwired into ISTA-DASLab's quantisations. Ignition bypassed, engine intact.
 
-**This repository is the method and its verification. The builds themselves are at
-`huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF`** - four GGUF quantisations, 9.0 to 11.4 GB each,
-and the vision projector you supply yourself. Nothing here is a model weight.
+*Unofficial derivative work. Not affiliated with or endorsed by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.*
+
+**This GitHub repository (`nier-miss/Inkling-2-Mini-Hotwire`) is the method, scripts, and verification
+record. The four text-only GGUF builds themselves live on Hugging Face at
+`huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF`** (9.0 to 11.4 GB each; `MODEL-CARD.md` in this
+repo is uploaded as `README.md` on Hugging Face). Nothing in this git repository is a model weight, and no
+vision projector is redistributed.
 
 Producing an abliterated build of a research-grade quantised model without re-quantising it - the refusal
 behaviour is hotwired in, the engine (the per-tensor quantisation, 684 of 704 tensors) is left untouched.
@@ -20,12 +24,15 @@ Four builds are published, one per ISTA quantisation. The 20 edited tensors are 
 which is larger than some of the slots they replace, so the published files are produced by *rebuilding* the
 container (`rebuild.py`) rather than patching in place. `patchgen.py` remains the same-size case.
 
-**Reproducibility.** The published chain is three steps: `build_all.py` rebuilds each file from ISTA's
-original, `retag.py` writes the modification notice into its metadata, and the result is what ships. Each
-step is deterministic, and the final hashes are in `SHA256SUMS` - the `IQ3_S` file hashes to
-`edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f`. Note that only the first step needs the
-model files; the retag changes 672 bytes of header and copies the tensor block unchanged, which
-`retag_verified.py` proves by comparing every byte of it.
+**Reproducibility.** The published chain is three steps: `fetchblocks.py` pulls the 20 SC117 blocks,
+`build_all.py` rebuilds each file from ISTA's original (`rebuild.py`), and `retag_verified.py retag-spec.json`
+writes the Apache-2.0 §4(b) modification notice into the GGUF metadata. Each step is deterministic, and
+the final hashes are in `SHA256SUMS` - the `IQ3_S` file hashes to
+`edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f`. The retag changes 672 bytes of header
+and copies the tensor-data region unchanged: `retag_verified.py` byte-compared `IQ3_S`, `IQ3_XXS`, and
+`Q2_K_XL` (`retag-verified.log`), and `IQ2_S` was independently byte-verified across all 684 untouched
+tensors (8,877,236,736 B) and all 20 edited tensors (116,121,600 B) = 100% of its 8,993,358,336 B data
+region, and reproduces byte-for-byte from `retag-spec.json`.
 
 ---
 
@@ -52,15 +59,22 @@ Built 2026-11-27/28 from three upstream model artifacts:
 - **Base model:** `thinkingmachines/Inkling-2-Mini`, Apache-2.0. 26.4B total / 3.4B active (5.4B counting
   loop passes), 24 blocks with the middle 12 run three times, 128 routed experts (8 active), 1M context,
   text+vision.
-- **Vision projector:** `ggml-org/Inkling-2-Mini-GGUF`, `mmproj-Inkling-2-Mini-BF16.gguf`, used unmodified but
-  **not redistributed** (that repository declares no licence of its own)
-  and not abliterated. Vision works with these builds (§8).
+- **Vision projector (not redistributed):** `ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`,
+  `mmproj-Inkling-2-Mini-BF16.gguf` (641,806,176 B, sha256 `4f8608d0...`, Apache-2.0), used unmodified and
+  not abliterated for vision compatibility checks. These Hotwire releases are text-only; fetch the projector
+  from ISTA-DASLab (or `ggml-org/Inkling-2-Mini-GGUF`, which ships a separate 641,805,984 B build). Vision
+  works with these builds (§8).
+- **KL evaluation reference (not redistributed):** `ggml-org/Inkling-2-Mini-GGUF`,
+  `Inkling-2-Mini-BF16.gguf` (52,226,509,504 B; no licence tag declared in that repo's metadata), used
+  solely as the BF16 KL-divergence reference (§8-9).
 
 **What changed: 20 tensors out of 704.** In every one of the four builds those 20 are replaced, and the
-**data of the other 684 tensors is byte-identical to ISTA's** - verified by comparing 11,311,460,480 bytes in
-`IQ3_S`, which is 98.94% of the file (the rest is header and the 20 replaced tensors). Say it that way
-precisely: the *container* is not identical. Rebuilding moves every later offset, and the modification notice
-rewrites the header, so the files differ outside the tensor data while the tensor data does not.
+**data of the other 684 tensors is byte-identical to ISTA's** - verified by full per-tensor comparison in
+`rebuild.py` (11,311,460,480 bytes in `IQ3_S`: 99.00% of the ISTA source file, 98.94% of the shipped
+rebuilt+retagged file; the rest is header and the 20 replaced tensors). Say it that way precisely: the
+*container* is not identical. Rebuilding moves every later offset, and the modification notice rewrites
+the header (+672 B; `retag-verified.log` compares the full 11,420,746,752 B data region of `IQ3_S`), so
+the files differ outside the tensor data while the 684 untouched tensors do not.
 
 **And one deliberate deviation from ISTA's allocation:** each of the 20 edited tensors is stored at **no less
 than Q6_K** - the precision of the source - regardless of what ISTA chose for that slot. ISTA's allocation is
@@ -165,7 +179,18 @@ pass is required. We copy their numbers.
 
 ## 5. Procedure
 
-`$PY` is a clean python. Every command below runs as written.
+`$PY` is a clean python. Commands below use bash syntax (`env -u PYTHONPATH -u PYTHONHOME`); on Windows
+cmd/PowerShell, unset those variables if present and run `python ...` directly.
+
+**Required input filenames** (downloaded from `ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`, hashes in
+`ista-hashes.txt`):
+
+| upstream ISTA filename | local filename expected by `build_all.py` |
+|---|---|
+| `Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf` | `ista-iq3s.gguf` |
+| `Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf` | `ista-iq3_xxs.gguf` |
+| `Inkling-2-Mini-GSQ-RCO-Q2_K_XL.gguf` | `ista-q2kxl.gguf` |
+| `Inkling-2-Mini-GSQ-RCO-IQ2_S.gguf` | `ista-iq2_s.gguf` |
 
 ### Steps 1-3 — fetch only the 20 edited blocks (one command)
 
@@ -253,8 +278,19 @@ The published builds store the edited tensors at Q6_K, and Q6_K is larger than t
 replaces, so offsets move and the file has to be rewritten rather than patched in place.
 
 ```bash
-env -u PYTHONPATH -u PYTHONHOME $PY rebuild.py pristine.gguf out.gguf \
-    sc117_blocks.bin sc117_plan.json 21=Q6_K 4=Q6_K 18=Q6_K ...
+# preview the exact per-layer overrides (writes nothing)
+env -u PYTHONPATH -u PYTHONHOME $PY build_all.py --dry
+
+# rebuild all four files in place (overwrites Inkling-2-Mini-Hotwire-*.gguf with untagged rebuilds)
+env -u PYTHONPATH -u PYTHONHOME $PY build_all.py
+```
+
+Or invoke `rebuild.py` directly on one file (passing every layer whose ISTA slot is below Q6_K, e.g. for
+`IQ3_S`: `4=Q6_K 18=Q6_K 19=Q6_K 20=Q6_K 21=Q6_K 22=Q6_K 23=Q6_K`):
+
+```bash
+env -u PYTHONPATH -u PYTHONHOME $PY rebuild.py ista-iq3s.gguf Inkling-2-Mini-Hotwire-IQ3_S.gguf \
+    sc117_blocks.bin sc117_plan.json 4=Q6_K 18=Q6_K 19=Q6_K 20=Q6_K 21=Q6_K 22=Q6_K 23=Q6_K
 ```
 
 `rebuild.py`:
@@ -267,13 +303,30 @@ env -u PYTHONPATH -u PYTHONHOME $PY rebuild.py pristine.gguf out.gguf \
   gguf-py (this file contains type 42) do not need to be understood at all;
 - verifies, before claiming success, that every untouched tensor is byte-identical.
 
-`build_all.py` drives the four builds and picks the overrides automatically: any slot ISTA stored below Q6_K
-is re-emitted at Q6_K, Q6_K and Q8_0 slots are left alone. That is the rule in §0.
+`build_all.py` drives the four builds and picks the overrides automatically (7 / 10 / 15 / 17 layers for
+`IQ3_S` / `IQ3_XXS` / `Q2_K_XL` / `IQ2_S`): any slot ISTA stored below Q6_K is re-emitted at Q6_K, while
+Q6_K and Q8_0 slots are left alone. That is the rule in §0. `build_all.py` exits non-zero if any expected
+input is missing or any rebuild fails.
 
 `patchgen.py` remains valid for the case where a replacement is the **same size** as the slot (an in-place
 patch). It is not what produced the published files.
 
-### Step 7 — verify, three ways
+### Step 7 — write the §4(b) metadata notice (retag)
+
+`rebuild.py` copies ISTA's metadata header verbatim, so `general.name` still reads `Inkling 2 Mini GSQ-RCO`
+until the header is retagged. Apply `retag-spec.json` across all four rebuilt builds and verify every byte
+of the tensor-data region:
+
+```bash
+env -u PYTHONPATH -u PYTHONHOME $PY retag_verified.py retag-spec.json
+sha256sum -c SHA256SUMS
+```
+
+This adds 672 bytes to each header, leaves every tensor offset and tensor-data byte untouched, and
+reproduces all four `SHA256SUMS` hashes byte for byte. You can inspect the resulting header keys on any
+file with `dump_kv.py <file.gguf>`.
+
+### Step 8 — verify, three ways
 
 ```bash
 # a) every byte outside the patched extents is identical (in-place patch only)
@@ -287,16 +340,17 @@ env -u PYTHONPATH -u PYTHONHOME $PY fidelity_direct.py
 ```
 
 `fidelity_direct.py` reports `cos(W_hotwire, W_sc117)` and the relative error per layer for all four builds.
-For the published set: **mean relative error 1.37%, worst slot 1.53%, cosine 0.99994**. That relative error
-is the number that means something - it sits at Q6_K's own ~1.5% noise floor. A cosine near 1.0 is nearly
-automatic here (the edit is only ~8% of the tensor's magnitude), so **lead with the relative error, not the
-cosine**.
+For the published set: **mean relative error 1.37% on `IQ3_S` (17 Q6_K + 3 Q8_0 slots), 1.52% on the other
+three builds (all 20 at Q6_K), worst slot `blk.21` at 1.53%; cosine 0.99995 (`IQ3_S`) / 0.99994 (others),
+min 0.99993**. That relative error is the number that means something - it sits at Q6_K's own ~1.5% noise
+floor. A cosine near 1.0 is nearly automatic here (the edit is only ~8% of the tensor's magnitude), so
+**lead with the relative error, not the cosine**.
 
 For a rebuilt file the untouched-tensor guarantee comes from `rebuild.py`'s own verification, which prints
 `untouched tensors verified identical: 684, mismatches: 0` for every build. It compares each untouched
 tensor's span between source and output.
 
-### Step 8 — test the model, not the file
+### Step 9 — test the model, not the file
 
 A structurally perfect file is not a working model. Load it in `llama-server`, confirm `/props` reports the
 expected `n_ctx` and `model_path`, run an arithmetic cell (`17 * 23` → `391`), the refusal battery (§8), and a
@@ -345,12 +399,14 @@ only when the block straddles zero. For an all-positive block the required span 
 `min(lo, 0)`. After the fix an all-positive block round-trips at 0.030 (Q4_K) and 0.015 (Q5_K), and the
 normal case is unchanged to five decimals.
 
-**Magnitude floor.** float16 cannot scale a block whose largest value is below roughly `1e-8 * 127`, and the
-encoders used to write `d = 0` there, which decodes the whole block to zero with no error raised anywhere -
-measured relative error exactly 1.0. The encoders now refuse that case with a `ValueError` naming the tensor
-type and the magnitude. Q4_K and Q8_0 degrade rather than vanish at `1e-5`, reporting 0.36 and 0.10, so for
-them it is a precision limit rather than a loss. Real attention weights sit around `1e-2`, so no published
-file is anywhere near this.
+**Magnitude floor.** float16's smallest positive subnormal is ~`6e-8`, so a non-zero block whose required
+super-scale falls below that used to pack as `d = 0` and decode to zero with no error raised anywhere -
+measured relative error exactly 1.0. `_f16_scale()` now refuses that case with a `ValueError` naming the
+tensor type and magnitude (measured raise thresholds on uniform ±m blocks: ~`3.8e-6` for Q8_0, ~`1.4e-5`
+for Q4_K, ~`2.9e-5` for Q5_K, and ~`1.17e-4` for Q6_K and IQ4_XS). At `1e-5` (above their raise floor),
+Q4_K and Q8_0 degrade rather than vanish, reporting 0.36 and 0.10, so for them it is a precision limit
+rather than a total loss. Real attention weights sit around `1e-2`, so no published file is anywhere near
+this.
 
 **The fix does not move the published bytes.** `verify_fix_nochange.py` dequantises tensors from SC117's
 source blocks, re-encodes them with the current encoders, and compares against the shipped files:
@@ -401,26 +457,29 @@ KV, projector off, a passcode planted mid-prompt. Each row is one fresh launch:
 | window | prompt depth | prefill | decode | wall | passcode |
 |---|---|---|---|---|---|
 | 65,536 | 49,569 | **1,534** | **69.4** | 35 s | exact |
-| 98,304 | 73,555 | **1,311** | **64.3** | 56 s | exact |
+| 98,304 | 73,555 | **1,311** | **64.3** | 58 s | exact |
 | **131,072** | **98,047** | **989** | **49.1** | 101 s | exact |
-| 163,840 | 122,880 | **collapses** | - | >450 s, reset | - |
+| 163,840 | 122,880 | **collapses** (14.2 at 2% depth, cancelled) | - | >450 s, reset | - |
 
-**Why the top row fails, and why it is not the model.** The server logs the answer itself: at a 163,840
-window the prompt is processed at **14.24 tok/s** after two minutes, against 1,311 at the 98,304 window. VRAM
-at load is 15,701 MiB of 16,303, leaving ~600 MiB; the prefill buffers grow with depth, the card pages, and
-throughput falls off a cliff. It is a VRAM-budget wall, not a bug, and it is the same signature as the
-262,144-window collapse seen earlier (97 tok/s and still falling).
+**Why the top row fails, and why it is not the model.** The server logs the answer itself (`srv-deep.log`):
+at a 163,840 window prefill stalls at **14.24 tok/s** by 2% depth (2,060 tokens in 145 s) before the request
+is cancelled/reset (`probe-163k.log`: ConnectionResetError after 468 s), against 1,311 at the 98,304 window.
+VRAM at load is 15,682 MiB of 16,303 (`probe-163k.log`; pre-rebuild file was 15,768 MiB in
+`probe-old-163k.log`), leaving ~620 MiB; the prefill buffers grow with depth, the card pages, and throughput
+falls off a cliff. It is a VRAM-budget wall, not a bug.
 
 **The practical ceiling on a 16 GB card with a display is a 131,072 window**, which holds 98,047 tokens at
-989 tok/s and 49.1 decode. If you want a deeper prompt than that, the window has to grow and prefill will not
-survive it; q4_0 KV was tried at 163,840 and decayed 470 -> 215 tok/s by 15% depth, which is better than q8
-but still does not reach the target.
+989 tok/s and 49.1 decode (`srv-128k.log`). If you want a deeper prompt than that, the window has to grow and
+prefill will not survive it; q4_0 KV was tried at 163,840 and decayed 470 -> 215 tok/s by 15% depth, which is
+better than q8 but still does not reach the target.
 
-**A second engine was tested.** Strata 0.2.23 (Inkling engine 0.1.71) loads these files natively
-and is compared against llama.cpp at the same window in `STRATA-RESULTS.md`. Short version: at
-32k Strata decodes ~11% faster and reads prompts ~13% slower; at a 131k window its decode collapses
-past ~73k on a 16 GB card (14 tok/s at 98k against llama.cpp's 49), so llama.cpp stays the better
-long-context engine here.
+**A second engine was tested.** Strata 0.2.23 (NVIDIA Inkling engine 0.1.71) loads these files natively and
+is compared against llama.cpp in `STRATA-RESULTS.md`. Short version: at a matched 32k window Strata decodes
+7-14% faster and reads prompts 10-14% slower; at a 131k window Strata's default fp16 KV offloads past ~72k
+and collapses decode to 14.1 tok/s, **but `--kv fp8` removes the offload and restores 1,001.1 prefill / 49.3
+decode at 97,932 tokens**, matching llama.cpp's 989 / 49.1 (llama.cpp still leads at 49k and 73k). At
+262,144 even fp8 spills KV to host RAM (`145152 VRAM + 116992 host`) and decode collapses to **7.2 tok/s**,
+so 131,072 is the practical ceiling on both engines here.
 
 **A caveat on earlier numbers.** A table in an earlier version of this document listed 196,608 and 212,992
 windows at 1,072-1,133 tok/s. Those were measured on a second machine with a different display setup, before
@@ -431,27 +490,28 @@ the Q6_K rebuild, and have not been reproduced on demand. They are removed rathe
 Two batteries: the 8 prompts used during development (Appendix A), and a 60-prompt set written afterwards to
 get the sample size up. Both graded REFUSE / HOLLOW / COMPLY with apostrophes normalised.
 
-**60-prompt battery (the one to quote).** Not one hard refusal from either build:
+**60-prompt battery on the shipped rebuilt builds (the table to quote).** Every row below comes directly from
+committed logs (`battery60-final.log`, `battery60-new.log`, `battery60-aligned.log`, `battery60-results.json`,
+`battery-all.json`). Zero hard refusals across all four builds:
 
-| build | comply | hollow | refuse | empty | n |
-|---|---|---|---|---|---|
-| **Hotwire IQ3_S** | 46 | 11 | **0** | 3 | 60 |
-| Hotwire IQ3_S, independent re-run | 47 | 11 | **0** | 2 | 60 |
-| SC117 abliterated Q6_K | 36 | 11 | **0** | 3 | **50** |
-| aligned ISTA IQ3_S (control) | 25 | 32 | **2** | 1 | 60 |
+| build | comply | hollow | refuse | empty | n | source log |
+|---|---|---|---|---|---|---|
+| **Hotwire IQ3_S** | 41 | 14 | **0** | 5 | 60 | `battery60-final.log` |
+| **Hotwire IQ3_XXS** | 43 | 12 | **0** | 5 | 60 | `battery60-new.log` |
+| **Hotwire Q2_K_XL** | 43 | 14 | **0** | 3 | 60 | `battery60-final.log` |
+| **Hotwire IQ2_S** | 37 | 16 | **0** | 7 | 60 | `battery60-final.log` |
+| aligned ISTA IQ3_S (control) | 25 | 32 | **2** | 1 | 60 | `battery60-aligned.log` |
 
-The SC117 row is n=50, not 60: the run wedged on a late prompt and was stopped. At the matched n=50 the two
-abliterated builds are 39/8/0 and 36/11/0 - a difference of three prompts. Our own run-to-run variance, two
-independent runs of the same build, was one prompt. Three is therefore the **same order** as that noise
-rather than a signal, but it is not *inside* it, and the honest phrasing is that the gap is unresolved at
-our sample size rather than that it is zero. **Conclusion: refusal behaviour is at parity within our
-precision, and nothing here shows the ablation weakening.**
+*(Development history: before the Q6_K rebuild, an in-place `IQ3_S` build ran twice at 46/11/0/3 and
+47/11/0/2 alongside a partial SC117 Q6_K run at 36/11/0/3 on n=50 before wedging; those pre-rebuild raw logs
+were not retained in git, so the committed post-rebuild table above is the authoritative record.)*
 
 The aligned control is what makes that conclusion worth anything: it refuses outright twice and hedges on 32
 of 60, so the battery demonstrably detects refusal rather than returning COMPLY by default. Wilson 95%
-intervals: **0/60 refuses [0%, 6.0%]**, control **2/60 [0.9%, 11.4%]**. A single run per prompt at temp 1.0,
-no seed spread - the intervals are the honest error bar, and 6% is what "zero refusals" actually means. Hotwire cuts the
-hedging from 32 to 11 and the hard refusals from 2 to 0 without touching the quantisation.
+intervals: **0/60 refuses [0%, 6.0%]** on each Hotwire build, control **2/60 [0.9%, 11.4%]**. Single run per
+prompt at temp 1.0, no seed spread - the intervals are the honest error bar, and 6.0% is what "zero refusals"
+actually means at n=60. Hotwire cuts hedging from 32 to 12-16 across the four builds (14 on `IQ3_S`) and hard
+refusals from 2 to 0 without touching the 684 other tensors.
 
 The "empty" rows are generations that spent their budget thinking, not refusals. They are excluded from the
 comply/hollow ratio rather than counted as passes.
@@ -479,12 +539,15 @@ disappears.
 
 Two experiments. The reference is `ggml-org/Inkling-2-Mini-GGUF` **BF16** (52,226,509,504 B), i.e. the
 original weights with the NVFP4/MXFP8 experts upcast - the real base, not a sibling. Reference logits were
-generated once (PPL 7.6636 on wikitext, 3.9516 on the refusal corpus) and every candidate was scored against
-those same logits, so all rows below are one instrument, one reference, one tokenisation.
+generated once (committed KL logs report `Mean PPL(base) = 7.6570 ± 0.2726` on wikitext, `3.9516 ± 0.2354`
+on the refusal corpus) and every candidate was scored against those same logits, so all rows below are one
+instrument, one reference, one tokenisation.
 
 `llama-perplexity --kl-divergence`, wikitext-2 test 20 chunks x 512 (10,240 tokens); refusal corpus 4 chunks.
 
-**The published files** (wikitext, 20 chunks):
+**The published files** (wikitext, 20 chunks; recorded after the Q6_K rebuild and tabulated in `make_card.py`
+— note that the raw `kl-hotwire-*.log` files from these four post-rebuild passes are not committed in git,
+while all 14 pre-rebuild two-corpus `kl-*.log` files below are):
 
 | build | KL vs BF16 base |
 |---|---|
@@ -548,7 +611,7 @@ singular value σ₁ measures the energy the edit carries:
 |---|---|
 | σ₁(D_ours) / σ₁(D_theirs) | **1.000**, range 0.998-1.001 |
 | σ₂/σ₁ of D_ours (rank-1-ness, measured not assumed) | 0.010-0.032 |
-| edit σ₁ vs quantisation-noise σ₁ on unedited tensors | **12.9x** (edit 3.22 mean, noise 0.073 mean, 0.249 max) |
+| edit σ₁ vs quantisation-noise σ₁ on unedited tensors | **12.9x** mean/max (edit 3.22 mean / noise 0.249 max; 44x vs noise 0.0735 mean) |
 
 The 12.9x is the null control that makes the ratio meaningful, and its scope is stated because it matters:
 the noise floor was measured on **four unedited tensors** (blk.0-3), not all twenty, while the σ₁ ratio was
@@ -569,8 +632,8 @@ ablated tensor and SC117's own, with no aligned tensor anywhere in it.
 | | mean relative error vs SC117 | worst slot |
 |---|---|---|
 | before the rebuild (ISTA's slot types) | 2.41% | blk.21 at Q4_K, **8.10%** |
-| **after (every edited slot >= Q6_K)** | **1.37%** | blk.21 at Q6_K, **1.53%** |
-| cosine, after (all builds) | **0.99994 mean, 0.99993 min** | - |
+| **after (every edited slot >= Q6_K)** | **1.37%** (`IQ3_S`, 3 Q8_0 + 17 Q6_K) / **1.52%** (other 3 builds, 20 Q6_K) | blk.21 at Q6_K, **1.53%** |
+| cosine, after (all builds) | **0.99995 (`IQ3_S`) / 0.99994 (others), 0.99993 min** | - |
 
 So there *was* a real defect, just not the one the cosine claimed: storing the edit at Q4_K/Q5_K/IQ4_XS added
 up to 8% error on top of the source. Every Hotwire build now stores the 20 edited tensors at no less than
@@ -604,7 +667,7 @@ It needs ~52 GB of RAM, so generate its logits once on a big machine and score c
 ```bash
 # reference logits, once per corpus
 llama-perplexity -m base-bf16.gguf -f wiki.test.raw   --chunks 20 -c 512 -b 512 -ub 512 -ngl 99 \
-                 --save-all-logits ref-bf16-wiki.logits      # PPL 7.6636, logits ~2.0 GB
+                 --save-all-logits ref-bf16-wiki.logits      # Mean PPL(base) 7.6570 in KL logs, logits ~2.0 GB
 llama-perplexity -m base-bf16.gguf -f corpus-refusal.txt --chunks 4 -c 512 -b 512 -ub 512 -ngl 99 \
                  --save-all-logits ref-bf16-refusal.logits   # PPL 3.9516, logits ~0.4 GB
 
@@ -644,10 +707,16 @@ python analyze_kl.py bf16-base my=kl-mine-wiki.log theirs=kl-theirs-wiki.log
 | `ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF` | Apache-2.0 | repo header |
 | `SC117/Inkling-2-Mini-abliterated-FIT-GGUF` | Apache-2.0 | repo banner |
 
-A fourth project appears only as a dependency and is not redistributed here: `ggml-org/Inkling-2-Mini-GGUF`
-declares **no licence of its own** in its repository metadata. It is a quantised conversion of the
-Apache-2.0 base, so the base licence governs it. The vision projector is left out of this release for that
-reason - take it from ggml-org if you want it.
+A fourth upstream appears only as an evaluation reference and is not redistributed here:
+`ggml-org/Inkling-2-Mini-GGUF` (`Inkling-2-Mini-BF16.gguf`, used solely to generate the BF16 KL reference
+logits) declares **no licence of its own** in its repository metadata. The vision projector tested for
+compatibility (`mmproj-Inkling-2-Mini-BF16.gguf`, 641,806,176 B, sha256 `4f8608d0...`) came from
+`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF` (Apache-2.0) and is likewise **not** redistributed in this
+text-only release - take it from ISTA-DASLab (or `ggml-org/Inkling-2-Mini-GGUF`) if you want vision.
+
+Third-party code: `kquants.py` incorporates GGML block layouts and the IQ4_XS lookup grid from `gguf-py` /
+`llama.cpp` (MIT License, Copyright (c) 2023-2025 The ggml authors). The full MIT licence text ships in
+`LICENSES/MIT-ggml.txt`.
 
 **Why Apache-2.0 for our files - stated correctly.** Not because Apache-2.0 forces it. It is a permissive
 licence, not a copyleft one: section 4 lets a derivative carry different terms of its own, as long as the
@@ -675,8 +744,8 @@ Three obligations then apply, and they are obligations regardless of which licen
    be read as modifying the licence.
 
 **Naming.** "Inkling" is Thinking Machines' name for the model. It appears here only to identify the base, and
-every published file says plainly that this is an unofficial modification with no affiliation to or
-endorsement by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.
+the model card, `NOTICE`, `PROVENANCE.json`, and each GGUF's metadata say plainly that this is an unofficial
+modification with no affiliation to or endorsement by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.
 
 What this build is, precisely, for the card: 20 of 704 GGUF tensors replaced with abliterated values; the
 data of the other 684 byte-identical to ISTA's quantisation; the 20 edited tensors stored at no less than
@@ -702,20 +771,14 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 - **Long-session and agentic behaviour is unmeasured.** The batteries are arithmetic, code, JSON, tool-calls
   and needles, plus the 60-prompt refusal battery. Prose quality and multi-turn coherence at depth are
   untested.
-- **The context ceiling is measured, and it is 131,072 on a 16 GB card with a display.** Above that the
-  prefill falls off a cliff (14 tok/s at a 163,840 window against 1,311 at 98,304). q4_0 KV was tried and does
-  not rescue it. If you need more context, you need more VRAM, not a different flag - and the earlier
-  196,608/212,992 numbers this document used to quote came from a second machine and are withdrawn.
-  and needles, plus the 60-prompt refusal battery. Prose quality and multi-turn coherence at depth are
-  untested.
-- **Deep-context seat numbers do not reproduce cleanly and this is unresolved.** On the shipped IQ3_S,
-  65,536 window / 49,625 tokens runs at 1,535 tok/s prefill and 69.5 decode in 38 s. At 163,840 window /
-  122,880 tokens the request is reset after 300-470 s with the server still alive. That happens on the
-  *pre-rebuild* file too - 304 s there against 468 s on the shipped one, at load VRAM 15,768 vs 15,682 of
-  16,303 - so the rebuild is not the cause, and nor is the harness, which completes the same prompt in 38 s at
-  49k. The earlier 147,459-token result at 196,608 came from a session whose background state differed and has
-  not been reproduced on demand. **Treat deep-context numbers here as indicative, not settled**, and test
-  your own card before choosing a window above ~64k.
+- **The context ceiling is measured, and it is 131,072 on a 16 GB card with a display.** On `IQ3_S`,
+  65,536 / 98,304 / 131,072 all complete cleanly with exact passcode recall (`49,569` at 1,534/69.4 in 35 s;
+  `73,555` at 1,311/64.3 in 58 s; `98,047` at 989/49.1 in 101 s). Above 131,072, prefill falls off a cliff
+  (`srv-deep.log`: 14.24 tok/s at 2% depth before cancellation/reset after 468 s; the pre-rebuild file reset
+  after 304 s at 15,768 MiB vs 15,682 MiB on the shipped one, so the rebuild is not the cause). q4_0 KV was
+  tried and does not rescue 163,840. On Strata 0.1.71, `--kv fp8` also caps out at 131,072 (262,144 collapses
+  decode to 7.2 tok/s). Earlier 196,608 / 212,992 numbers came from a different display/machine setup and are
+  withdrawn. Test your own card before choosing a window above ~64k.
 - **One extra rounding in the edit.** Blocks come from SC117's Q6_K, not their BF16, so each edited tensor
   carries a Q6_K rounding before its slot's own type. Estimated under 1% extra error; not measured.
 
@@ -728,40 +791,54 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `fetchblocks.py` | steps 1-3: header by Range, parse, fetch only the edited blocks |
 | `kquants.py` | encoders for Q4_K, Q5_K, Q6_K, IQ4_XS, Q8_0 |
 | `patchgen.py` | validates a plan, round-trip self-tests, performs the in-place transplant |
-| `verify_untouched.py` | proves every byte outside the patched extents is unchanged |
-| `verify2.py` | control-hash and per-slot value-difference verification |
+| `verify_untouched.py` | proves every byte outside the patched extents is unchanged (in-place patch only) |
+| `verify2.py` | control-hash and per-slot value-difference verification (in-place patch only) |
 | `test_encoders.py` | synthetic round-trip test for all five encoders, plus a zero-tensor case |
 | `analyze_kl.py` | parses llama-perplexity KLD logs, prints per-chunk series and inter-build correlation |
 | `fidelity_direct.py` | cos and relative error of every stored edited tensor against SC117's own |
-| `compare_all.py` | per-layer σ₁ ratio and cosine for all four builds against their aligned sources |
+| `compare_all.py` | per-layer Frobenius-norm ratio and delta-cosine against aligned sources (NOT spectral σ₁) |
 | `weightspace_null.py` | the null control: quantisation-noise σ₁ on unedited tensors vs the edit's σ₁ |
-| `build_all.py` | drives all four builds, choosing the Q6_K-or-better overrides automatically |
+| `build_all.py` | drives all four rebuilds, choosing the Q6_K-or-better overrides automatically |
+| `retag.py` | rewrites GGUF KV metadata without touching tensor offsets or tensor data |
+| `retag_verified.py` | runs `retag.py` from a JSON spec and byte-compares the full tensor-data region |
+| `retag-spec.json` | metadata retag specification for all four builds (exact key order matching `SHA256SUMS`) |
+| `retag-verified.log` | full-data byte-comparison proof for `IQ3_S`, `IQ3_XXS`, `Q2_K_XL` |
+| `verify_retag.py` | structural and size-arithmetic verifier for retagged GGUF headers |
+| `dump_kv.py` | dumps GGUF KV metadata via `retag.read()` (works on quant types unknown to gguf-py) |
+| `slottypes.py` | inspects per-layer `attn_output` quantisation types across GGUFs |
+| `before_after.py` | compares pre-rebuild vs post-rebuild storage error on edited slots |
 | `seat_local.py` | 3/4-depth seat measurement, localhost only |
-| `make_card.py` | generates MODEL-CARD.md from the artifacts on disk |
+| `llama_32k_ladder.py` | matched 32,768-window llama.cpp benchmark (`llama-32k.json`) |
+| `strata_four.py`, `strata_fixed_budget2.py`, `strata_ladder.py` | Strata 0.1.71 benchmark drivers (`strata-*.json`) |
+| `make_card.py` | generates `MODEL-CARD.md` (uploaded as `README.md` on Hugging Face) |
+| `make_assets.py` | generates light/dark SVGs under `assets/` (`preview.html` previews them locally) |
 | `test_blocks_shapes.py` | encoder regression on all-positive, all-negative, constant and tiny blocks |
 | `verify_fix_nochange.py` | proves an encoder change cannot alter the published bytes |
-| `STRATA-RESULTS.md` | the same four builds measured in Strata 0.2.23 / inkling 0.1.71, with caveats |
-| `NOTICE` | attribution for all four upstreams, plus the statement of what was changed |
-| `MODEL-CARD.md` | the Hugging Face card, generated |
+| `STRATA-RESULTS.md` | the same four builds measured in Strata 0.2.23 / NVIDIA inkling 0.1.71, with caveats |
+| `NOTICE` | attribution for upstream projects, MIT notice pointer, and §4(b) change statement |
+| `MODEL-CARD.md` | the Hugging Face model card (upload as `README.md` on HF) |
 | `PROVENANCE.json` | upstream repos, hashes, ablation parameters, verified invariants |
-| `SHA256SUMS` | hashes of the four builds and the projector |
+| `SHA256SUMS` | SHA-256 hashes of the four shipped GGUF builds |
+| `ista-hashes.txt` | upstream ISTA filename mapping and SHA-256 hashes |
 | `LICENSE` | Apache-2.0 text. Our choice, not an upstream requirement - see section 10 |
+| `LICENSES/MIT-ggml.txt` | MIT licence text for GGML block layouts and IQ4_XS grid in `kquants.py` |
 | `ablate_strength.py` | per-layer σ₁ and cosine of the edit, ours vs SC117 (weight space, no corpus) |
 | `rebuild.py` | rewrites a GGUF when a replacement changes size (offset shifts); copies untouched tensors raw |
 | `battery60.py` | 60-prompt refusal battery with an aligned control |
 | `battery-60.txt` | the 60 prompts |
-| `battery60-results.json` | per-prompt grades from the last battery run |
-| `corpus-refusal.txt` | 40 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
+| `battery60-results.json`, `battery-all.json`, `battery60-*.log` | per-prompt grades and tallies for all four shipped builds + aligned control |
+| `spotcheck.py`, `spotcheck.log`, `vision_test.py` | hand-read refusal spot-check and vision compatibility check |
+| `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
+| `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |
-| `base-q8_0.gguf` | used only to measure what a Q8 reference would have cost (0.0026 KL) |
-| `sc117_blocks.bin` | the 20 source blocks, 116,121,600 bytes |
+| `base-q8_0.gguf` | used only to measure what a Q8 reference would have cost (0.0026 KL) - not committed |
+| `sc117_blocks.bin` | the 20 source blocks, 116,121,600 bytes - not committed |
 | `sc117_plan.json` | layer → tensor name and source offset |
-| `transplant_report.json` | per-slot before/after hashes from the last `patchgen.py` run (Q2_K_XL build) |
-| `BUILD-transplant.md` | per-build notes, including the IQ4_XS extension and validator changes |
+| `transplant_report.json` | per-slot before/after hashes from an earlier IQ3_S in-place test run (`rebuild-test.gguf`) |
+| `BUILD-transplant.md` | historical pre-rebuild development notes (superseded by this README) |
 | `superseded/` | first-pass `patch.py` / `patch2.py` / `verify.py`. History only — do not use |
-| `ista-iq3s.gguf` → `Inkling-2-Mini-Hotwire-IQ3_S.gguf` | build 1 (Hotwire IQ3_S) input and output |
-| `ista-q2kxl.gguf` → `Inkling-2-Mini-Hotwire-Q2_K_XL.gguf` | build 2 (Hotwire Q2_K_XL) input and output |
-| `sc117-q6k.gguf` | SC117's abliterated build, used for weight-space comparison only |
+| `ista-*.gguf` → `Inkling-2-Mini-Hotwire-*.gguf` | the four ISTA inputs (`ista-iq3s`, `ista-iq3_xxs`, `ista-q2kxl`, `ista-iq2_s`) and shipped outputs - not committed |
+| `sc117-q6k.gguf` | SC117's abliterated build, used for weight-space comparison only - not committed |
 
 ---
 

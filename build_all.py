@@ -4,9 +4,11 @@ Rule: of the 20 edited tensors, any slot ISTA stored below Q6_K is re-emitted at
 Q6_K and Q8_0 slots are left alone (Q8_0 is higher precision than the source).
 Everything else in the file keeps ISTA's allocation, byte-for-byte.
 
-Measured reason (README §8): the edit's cosine against SC117's falls to 0.39-0.59 when
-the slot is IQ4_XS or Q4_K, 0.70-0.84 at Q5_K, and 0.88-0.93 at Q6_K. Storing at Q6_K
-puts every slot in the top band at a cost of 7-30 MB per build.
+Measured reason (README section 8): storing the 20 edited tensors at ISTA's
+original Q4_K/Q5_K/IQ4_XS slots added up to 8.10% relative error against SC117's
+source tensors (2.41% mean). Storing at Q6_K or better brings every slot down to
+Q6_K's ~1.5% noise floor (1.37% mean on IQ3_S, 1.52% on the other three, 1.53%
+worst slot) at a cost of 7-30 MB per build.
 
 Usage: build_all.py [--dry]
 """
@@ -78,10 +80,12 @@ def parse_slots(path):
 
 
 plan = os.path.join(D, "sc117_plan.json")
+failures = 0
 for label, src, outname in BUILDS:
     srcp = os.path.join(D, src)
     if not os.path.exists(srcp):
-        print("SKIP %s - missing %s" % (label, src))
+        print("MISSING %s - expected input file %s" % (label, src))
+        failures += 1
         continue
     slots = parse_slots(srcp)
     up = {L: t for L, t in slots.items() if BITS.get(t, 0) < BITS["Q6_K"]}
@@ -98,3 +102,8 @@ for label, src, outname in BUILDS:
     if r.returncode != 0:
         print("   FAILED rc=%d" % r.returncode)
         print(r.stdout[-600:], r.stderr[-600:])
+        failures += 1
+
+if failures:
+    print("build_all.py: %d build(s) missing or failed" % failures)
+    sys.exit(1)

@@ -9,18 +9,18 @@ test_encoders.py); an error an order of magnitude above the floor means a bad la
 
 Attribution: the block layouts and the IQ4_XS grid come from gguf-py and the GGML
 reference implementation, both shipped under the MIT licence as part of llama.cpp
-(Copyright (c) 2023-2025 The ggml authors). Only the encoder direction - quantise
-rather than dequantise, including the IQ4_XS grid search - is original work here,
-written because gguf-py cannot write these formats.
+(Copyright (c) 2023-2025 The ggml authors; full MIT licence text in LICENSES/MIT-ggml.txt).
+Only the encoder direction - quantise rather than dequantise, including the IQ4_XS grid
+search - is original work here, written because gguf-py cannot write these formats.
 
-ASSUMPTION - these encoders treat each 32-element sub-block as zero-centred: the minimum is taken as
-max(-min, 0) and the scale from (max - min). That is right for attention and projection weights, which is
-what they were written for, and it is what every block in these builds contains. It is WRONG for data that is
-strictly positive or has a large offset - [0.50, 0.55] would clamp and decode to ~0.05, and a constant block
-would collapse to zero. If you point these at embeddings or activations, fix that first.
-
-A second edge: d and dmin are computed in float32 and cast to fp16 afterwards, so a block whose maximum
-magnitude is below ~1.2e-4 underflows to d = 0 and loses everything, and very large values overflow to inf.
+EDGE-CASE HANDLING (verified by test_blocks_shapes.py):
+- Asymmetric sub-blocks (Q4_K / Q5_K): the scale span uses lo_eff = min(lo, 0.0) so
+  all-positive and constant blocks no longer clamp (measured round-trip on [0.50, 0.55]:
+  0.030 Q4_K, 0.015 Q5_K; constant blocks ~0.0001).
+- Float16 scale underflow: _f16_scale() raises ValueError instead of silently writing
+  d = 0 when a non-zero block's scale underflows fp16 (measured raise thresholds on
+  uniform +-m blocks: ~3.8e-6 for Q8_0, ~1.4e-5 for Q4_K, ~2.9e-5 for Q5_K, and
+  ~1.17e-4 for Q6_K and IQ4_XS). Very large values that overflow fp16 still produce inf.
 
 Block geometry these assume:
     Q6_K    256 elements / 210 bytes   ql[128] qh[64] scales[16] d(fp16)

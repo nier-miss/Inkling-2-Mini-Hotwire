@@ -35,7 +35,7 @@ def check(new, ref, expect=None, old_size=None, old_data_start=None):
         problems.append("data does not start on the alignment boundary")
 
     if old_size is not None:
-        base_ds = old_ds if old_ds is not None else rds
+        base_ds = old_data_start if old_data_start is not None else rds
         grew_header = nds - base_ds
         grew_file = nsize - old_size
         if grew_header != grew_file:

@@ -1,5 +1,7 @@
 {
  "artifact": "Inkling-2-Mini-Hotwire",
+ "hf_repo": "nier-miss/Inkling-2-Mini-Hotwire-GGUF",
+ "github_repo": "nier-miss/Inkling-2-Mini-Hotwire",
  "description": "SC117's abliterated weights transplanted into ISTA-DASLab's GSQ-RCO quantisations of Inkling 2 Mini.",
  "built": "2026-11-27/28",
  "sources": {
@@ -48,18 +50,25 @@
    "sha256": "eb9ce48604f3ceca6e860d473043efbad07d31c92c99360ab05f54763026d784"
   },
   "vision_projector": {
-   "repo": "ggml-org/Inkling-2-Mini-GGUF",
+   "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
    "file": "mmproj-Inkling-2-Mini-BF16.gguf",
    "bytes": 641806176,
-   "note": "used for the vision checks only; NOT redistributed with this release because its upstream declares no licence of its own. Users who need it should take it from ggml-org.",
    "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba",
-   "license": "none declared",
-   "license_source": "the ggml-org repository metadata carries no licence tag; it is a quantised conversion of thinkingmachines/Inkling-2-Mini, so the base model's Apache-2.0 governs it",
+   "license": "Apache-2.0",
+   "note": "used for vision compatibility checks only; NOT redistributed with this text-only release. Fetch from ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF (ggml-org/Inkling-2-Mini-GGUF ships a separate 641,805,984 B build).",
+   "redistributed": false
+  },
+  "kl_reference": {
+   "repo": "ggml-org/Inkling-2-Mini-GGUF",
+   "file": "Inkling-2-Mini-BF16.gguf",
+   "bytes": 52226509504,
+   "license": "none declared in repository metadata",
+   "note": "used solely as the BF16 KL-divergence reference; NOT redistributed here.",
    "redistributed": false
   }
  },
  "build": {
-  "tool": "hotwire transplant (fetchblocks.py + rebuild.py)",
+  "tool": "hotwire transplant (fetchblocks.py + build_all.py / rebuild.py + retag_verified.py)",
   "edited_tensors": [
    "blk.4.attn_output.weight",
    "blk.5.attn_output.weight",
@@ -84,27 +93,30 @@
   ],
   "rule": "every edited tensor is stored at no less than Q6_K (the source's own precision); all other tensors keep ISTA's allocation unchanged",
   "verification": {
-   "untouched_tensors": "684 of 704 byte-identical to the ISTA source, per-file full comparison",
+   "untouched_tensors": "684 of 704 tensors byte-identical to the ISTA source in all four builds, verified by full per-tensor comparison",
    "storage_fidelity_vs_sc117": {
-    "mean_cosine": 0.99994,
+    "iq3_s_mean_cosine": 0.99995,
+    "other_builds_mean_cosine": 0.99994,
     "min_cosine": 0.99993,
-    "mean_rel_err": "1.37%"
+    "iq3_s_mean_rel_err": "1.37% (17 Q6_K + 3 Q8_0 slots)",
+    "other_builds_mean_rel_err": "1.52% (20 Q6_K slots)",
+    "worst_slot_rel_err": "1.53% (blk.21 at Q6_K)"
    },
-   "edit_energy_ratio": "sigma1(D_ours)/sigma1(D_theirs) = 1.000 over 20 layers, 12.9x above the quantisation noise floor"
+   "edit_energy_ratio": "sigma1(D_ours)/sigma1(D_theirs) = 1.000 over 20 layers; mean edit sigma1 (3.22) is 12.9x the max unedited quantisation-noise sigma1 (0.249; 44x the mean 0.0735)"
   },
   "rebuild_tool": "rebuild.py (offsets shift because the edited slots grow at Q6_K)",
   "in_place_tool": "patchgen.py (same-size replacements only)",
   "metadata_retag": {
    "date": "2026-11-28",
    "why": "Apache-2.0 section 4(b) requires modified files to carry a prominent notice of change. The GGUF headers originally carried ISTA's metadata verbatim, so general.name still read 'Inkling 2 Mini GSQ-RCO' inside an abliterated file.",
-   "what": "header rewritten with general.name, general.basename, general.finetune, general.description and hotwire.* keys; tensor data copied unchanged and byte-compared in full",
+   "what": "header rewritten with general.name, general.basename, general.finetune, general.description and hotwire.* keys; tensor data copied unchanged and byte-verified in full across all four files (retag_verified.py for IQ3_S/IQ3_XXS/Q2_K_XL in retag-verified.log; IQ2_S independently byte-verified across all 684 untouched tensors [8,877,236,736 B] + 20 edited tensors [116,121,600 B] = 8,993,358,336 B, 100% of its data region, and reproducible byte-for-byte via retag-spec.json)",
    "added_bytes_per_file": 672,
-   "tool": "retag.py, verified by retag_verified.py"
+   "tool": "retag.py / retag_verified.py with retag-spec.json"
   }
  },
  "measurements": {
-  "kl_against_base": "llama-perplexity --kl-divergence, wikitext-2 test, 20 x 512 tokens, reference = BF16 base (PPL 7.6636)",
-  "refusal_battery": "60 hand-written prompts, single seed, aligned control included"
+  "kl_against_base": "llama-perplexity --kl-divergence, wikitext-2 test, 20 x 512 tokens, reference = BF16 base (Mean PPL(base) 7.6570 +/- 0.2726 in committed KL logs)",
+  "refusal_battery": "60 hand-written prompts, single seed, all four shipped builds + aligned IQ3_S control (battery60-final.log, battery60-new.log, battery60-aligned.log, battery-all.json)"
  },
  "artifacts": {
   "Inkling-2-Mini-Hotwire-IQ3_S.gguf": {
@@ -127,6 +139,7 @@
  "attribution": {
   "statement": "Unofficial modification. Not affiliated with, endorsed by or sponsored by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org. 'Inkling' identifies the base model only.",
   "notice_file": "NOTICE",
+  "third_party_licenses": "LICENSES/MIT-ggml.txt (GGML block layouts and IQ4_XS grid in kquants.py)",
   "modification_record": "Per Apache-2.0 section 4(b): 20 of 704 tensors (blk.4-23 attn_output.weight) replaced and stored at >= Q6_K. Recorded in each GGUF's own metadata as general.name, general.finetune, general.description and hotwire.* keys."
  }
 }

@@ -1,4 +1,4 @@
-"""Seat measurement for each Hotwire build, running locally on rig 1 (localhost only)."""
+"""Seat measurement for each Hotwire build, running locally (localhost only)."""
 import os
 import json, os, random, subprocess, time, urllib.request
 

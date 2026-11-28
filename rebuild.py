@@ -162,7 +162,7 @@ for info in infos:
     info["new_offset"] = offset
     offset += info["span"]
 total_data = offset
-print("output size ≈ %d bytes (source %d, delta %+d)"
+print("output size ~ %d bytes (source %d, delta %+d)"
       % (data_start + total_data, os.path.getsize(SRC), data_start + total_data - os.path.getsize(SRC)))
 
 # write
