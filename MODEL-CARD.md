@@ -94,6 +94,13 @@ fp8 halves the KV, the offload disappears, and the numbers become:
 llama.cpp is still the faster engine at shallow and mid depths; at the deepest prompt the two are
 level. The cliff was a configuration default, not an engine limit.
 
+**At 262,144 it collapses even with fp8**: 687 prefill and **7.2** decode at a 196k prompt, because
+the KV still does not fit (`145152 VRAM + 116992 host`) and the engine spills the KV to RAM rather
+than the cold experts. Flash-Next is fast precisely because it does the reverse - hot experts on the
+card, cold ones in RAM - and that routing-aware tier is not in the Inkling engine: its binary has 4
+expert flags to the Qwen engine's 31. So 131,072 with `--kv fp8` is the ceiling here, the same
+ceiling llama.cpp has.
+
 There is also a native hybrid mode, `--ram-experts-gb`, that keeps experts in pinned host RAM
 (`experts=1984 GPU0 / 1088 host`). It works, and on a 16 GB card it beats the default by freeing
 VRAM for the KV - 41.1 tok/s at 98k against the default's 14.1 - but `--kv fp8` with every expert

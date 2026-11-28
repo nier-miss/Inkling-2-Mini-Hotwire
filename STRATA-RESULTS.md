@@ -116,6 +116,43 @@ cannot hold the model at all still run it, and with 53.7 GB of RAM here it would
 beyond what VRAM alone can hold. It costs about 17% of decode and 12% of prefill against the best
 configuration.
 
+## 262,144 window: collapse, and why
+
+At ¾ depth of a 262,144 window (196,372 tokens), with fp8 KV and every expert in VRAM:
+
+| window | depth | prefill | decode |
+|---|---|---|---|
+| 131,072 | 97,932 | 1,001.1 | 49.3 |
+| **262,144** | **196,372** | **687.4** | **7.2** |
+
+Both collapse. The load line shows why: fp8 halves the KV, but at 262,144 it still does not fit, so
+the engine splits it `145152 VRAM + 116992 mapped host tokens`. A 196k prompt runs ~51k tokens past
+the VRAM line, and every one of those is read from system RAM per token.
+
+**The interesting part is which resource the engine chose to spill.** It kept all 3,072 experts in
+VRAM (`experts=3072 GPU0 / 0 host`) and offloaded the *KV* instead. For Flash-Next, Strata does the
+opposite and that is the whole reason it is fast: the most-routed experts stay on the card, the cold
+ones go to RAM, and the KV stays resident.
+
+That machinery is not in this engine. Counting the flags each binary actually contains:
+
+- **Qwen / Flash-Next engine 0.1.70: 31 expert-tier flags**, including `--expert-profile`,
+  `--expert-profile-save`, `--expert-cache`, `--expert-cache-per-layer`, `--expert-slots`,
+  `--adapt-every`, `--adapt-swaps`, `--adapt-min-gain`, `--adapt-async`, `--resident-experts`,
+  `--resident-cpu-experts`, `--mmap-experts`, `--kv-resident`.
+- **Inkling engine 0.1.71: 4** - `--vram-experts-gb`, `--ram-experts-gb`, `--ssd-experts`,
+  `--draft-adapt`.
+
+So Inkling gets a *static* split with no routing-aware placement and no adaptive tier: it cannot
+learn which experts matter, and it does not keep KV resident at the expense of cold experts. That is
+very likely the gap between Inkling and Flash-Next performance on the same card, and it is a
+statement about the shipped binary, not about a roadmap we can see.
+
+**What this means in practice.** At 262,144 on a 16 GB card these files are not usable in Strata at
+depth, and no flag currently available fixes it: `--ram-experts-gb` moves experts to RAM, which is
+the opposite of what the collapse needs. 131,072 with `--kv fp8` is the sensible ceiling here, which
+matches what llama.cpp needs too.
+
 ## Second experiment: one expert budget for all four
 
 The first table could not separate the files from the fit, because Strata's automatic sizing gave
