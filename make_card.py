@@ -265,7 +265,7 @@ Measured on the shipped `IQ3_S`, one RTX 5080 (16 GB, display attached), q8_0 KV
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/ladder-dark.svg">
-  <img alt="Prefill falls off a cliff above a 131072 token window" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/ladder-light.svg">
+  <img alt="Prefill speed vs prompt depth for llama.cpp and Strata on RTX 5080 16 GB" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/ladder-light.svg">
 </picture>
 
 **131,072 is the practical ceiling on a 16 GB card with a display.** Above it the prefill falls off a cliff:

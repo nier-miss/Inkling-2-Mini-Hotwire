@@ -182,35 +182,70 @@ def comparison(t, tag):
 
 
 def ladder(t, tag):
-    """Prefill vs window, showing the cliff. Data straight from context-ladder.log."""
-    pts = [(65536, 1534), (98304, 1311), (131072, 989), (163840, 14.24)]
-    W, H = 1200, 300
-    x0, y0, x1, y1 = 90, 84, 1110, 234
-    maxw, maxp = 180000, 1600
-    px = lambda w: x0 + (w / maxw) * (x1 - x0)
+    """Prefill tok/s vs prompt depth: llama.cpp b12803 vs Strata 0.1.71 (--kv fp8 at >=128k)."""
+    W, H = 1200, 340
+    x0, y0, x1, y1 = 84, 78, 1138, 258
+    maxd, maxp = 205.0, 2000.0
+    px = lambda d: x0 + (d / maxd) * (x1 - x0)
     py = lambda p: y1 - (p / maxp) * (y1 - y0)
-    grid = []
-    for p in (0, 400, 800, 1200, 1600):
-        grid.append(f'  <line x1="{x0}" y1="{py(p):.1f}" x2="{x1}" y2="{py(p):.1f}" stroke="{t["border"]}" stroke-width="1" opacity="0.6"/>')
-        grid.append(f'  <text x="{x0-14}" y="{py(p)+4:.1f}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">{p}</text>')
-    for w in (65536, 98304, 131072, 163840):
-        grid.append(f'  <text x="{px(w):.1f}" y="{y1+24}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">{w//1024}k</text>')
-    good = " ".join(f"{px(w):.1f},{py(p):.1f}" for w, p in pts[:3])
-    dots = []
-    for i, (w, p) in enumerate(pts):
-        c = t["hot"] if i < 3 else t["hot2"]
-        dots.append(f'  <circle cx="{px(w):.1f}" cy="{py(p):.1f}" r="6" fill="{c}"/>')
-        label = f"{p:.0f}" if p >= 100 else f"{p:.1f}*"
-        dots.append(f'  <text x="{px(w):.1f}" y="{py(p)-14:.1f}" fill="{c}" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">{label}</text>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Prefill falls off a cliff above a 131072 window">
-  <rect width="{W}" height="{H}" fill="{t['bg']}"/>
-{"".join(chr(10)+g for g in grid)}
-  <polyline points="{good}" fill="none" stroke="{t['hot']}" stroke-width="3"/>
-  <polyline points="{px(131072):.1f},{py(989):.1f} {px(163840):.1f},{py(14.24):.1f}" fill="none"
-            stroke="{t['hot2']}" stroke-width="3" stroke-dasharray="6 6"/>
-{"".join(chr(10)+d for d in dots)}
-  <text x="{x0}" y="30" fill="{t['fg']}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">llama.cpp prefill tok/s against window &#183; RTX 5080 16 GB, display attached</text>
-  <text x="{x1}" y="{y1+46}" fill="{t['hot2']}" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">*160k: 14.2 tok/s at 2% depth, cancelled (VRAM wall)</text>
+
+    out = [
+        f'  <rect width="{W}" height="{H}" fill="{t["bg"]}"/>',
+        f'  <text x="{x0}" y="30" fill="{t["fg"]}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Prefill tok/s vs prompt depth &#183; IQ3_S on RTX 5080 16 GB, display attached</text>',
+        f'  <text x="{x0}" y="50" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11.5">llama.cpp b12803 (q8_0 KV) vs Strata 0.1.71 (32k &amp; --kv fp8 at 128k/256k)</text>',
+    ]
+
+    for p in (0, 500, 1000, 1500, 2000):
+        out.append(f'  <line x1="{x0}" y1="{py(p):.1f}" x2="{x1}" y2="{py(p):.1f}" stroke="{t["border"]}" stroke-width="1" opacity="0.6"/>')
+        out.append(f'  <text x="{x0-12}" y="{py(p)+4:.1f}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">{p}</text>')
+    for d in (0, 25, 50, 75, 100, 125, 150, 175, 200):
+        out.append(f'  <text x="{px(d):.1f}" y="{y1+20}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">{d}k</text>')
+
+    # llama.cpp: 4.1k, 24.5k, 49.6k, 73.6k, 98.0k + VRAM wall at 122.9k (160k window)
+    ll_good = [(4.09, 1879, 8, -11, "start"), (24.53, 1616, 0, -12, "middle"),
+               (49.57, 1534, 0, -12, "middle"), (73.56, 1311, 0, -12, "middle"),
+               (98.05, 989, -10, 18, "end")]
+    ll_bad = (122.88, 14.24)
+    # Strata: 4.1k, 24.5k, 49.6k, 73.5k, 97.9k (fp8) + 196.4k (256k win fp8, decode collapses to 7.2)
+    st_good = [(4.09, 1652, 8, 17, "start"), (24.53, 1469, 0, 18, "middle"),
+               (49.63, 1230, 0, 18, "middle"), (73.49, 1111, 0, 18, "middle"),
+               (97.93, 1001, 10, -11, "start")]
+    st_256 = (196.37, 687.4)
+
+    # Polylines
+    out.append(f'  <polyline points="{" ".join(f"{px(d):.1f},{py(p):.1f}" for d,p,_,_,_ in ll_good)}" fill="none" stroke="{t["cool"]}" stroke-width="2.8"/>')
+    out.append(f'  <polyline points="{px(98.05):.1f},{py(989):.1f} {px(ll_bad[0]):.1f},{py(ll_bad[1]):.1f}" fill="none" stroke="{t["hot2"]}" stroke-width="2.4" stroke-dasharray="6 5"/>')
+    out.append(f'  <polyline points="{" ".join(f"{px(d):.1f},{py(p):.1f}" for d,p,_,_,_ in st_good)}" fill="none" stroke="{t["ok"]}" stroke-width="2.8"/>')
+    out.append(f'  <polyline points="{px(97.93):.1f},{py(1001):.1f} {px(st_256[0]):.1f},{py(st_256[1]):.1f}" fill="none" stroke="{t["hot"]}" stroke-width="2.4" stroke-dasharray="6 5"/>')
+
+    # Dots & labels
+    for d, p, dx, dy, anc in ll_good:
+        out.append(f'  <circle cx="{px(d):.1f}" cy="{py(p):.1f}" r="4.5" fill="{t["cool"]}"/>')
+        out.append(f'  <text x="{px(d)+dx:.1f}" y="{py(p)+dy:.1f}" fill="{t["cool"]}" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="{anc}">{p}</text>')
+    out.append(f'  <circle cx="{px(ll_bad[0]):.1f}" cy="{py(ll_bad[1]):.1f}" r="5" fill="{t["hot2"]}"/>')
+    out.append(f'  <text x="{px(ll_bad[0])+10:.1f}" y="{py(ll_bad[1])-8:.1f}" fill="{t["hot2"]}" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="start">14.2* (160k VRAM wall, cancelled)</text>')
+
+    for d, p, dx, dy, anc in st_good:
+        out.append(f'  <circle cx="{px(d):.1f}" cy="{py(p):.1f}" r="4.5" fill="{t["ok"]}"/>')
+        out.append(f'  <text x="{px(d)+dx:.1f}" y="{py(p)+dy:.1f}" fill="{t["ok"]}" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="{anc}">{p}</text>')
+    out.append(f'  <circle cx="{px(st_256[0]):.1f}" cy="{py(st_256[1]):.1f}" r="5" fill="{t["hot"]}"/>')
+    out.append(f'  <text x="{px(st_256[0]):.1f}" y="{py(st_256[1])-14:.1f}" fill="{t["hot"]}" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="end">687 (256k fp8: decode 7.2)</text>')
+
+    # Legend
+    ly = 312
+    legs = [
+        (x0,       t["cool"], False, "llama.cpp q8_0 KV (ceiling 128k)"),
+        (x0 + 290, t["ok"],   False, "Strata 0.1.71 --kv fp8 (ties @98k)"),
+        (x0 + 600, t["hot"],  True,  "Strata 256k fp8 (decode collapses)"),
+        (x0 + 895, t["hot2"], True,  "llama.cpp 160k (*2% depth)"),
+    ]
+    for lx, col, dashed, lbl in legs:
+        da = ' stroke-dasharray="4 3"' if dashed else ''
+        out.append(f'  <line x1="{lx}" y1="{ly-4}" x2="{lx+18}" y2="{ly-4}" stroke="{col}" stroke-width="2.6"{da}/>')
+        out.append(f'  <text x="{lx+24}" y="{ly}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11">{lbl}</text>')
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Prefill speed vs prompt depth across llama.cpp and Strata">
+{chr(10).join(out)}
 </svg>
 '''
 

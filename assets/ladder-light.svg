@@ -1,32 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Prefill falls off a cliff above a 131072 window">
-  <rect width="1200" height="300" fill="#ffffff"/>
-
-  <line x1="90" y1="234.0" x2="1110" y2="234.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
-  <text x="76" y="238.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">0</text>
-  <line x1="90" y1="196.5" x2="1110" y2="196.5" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
-  <text x="76" y="200.5" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">400</text>
-  <line x1="90" y1="159.0" x2="1110" y2="159.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
-  <text x="76" y="163.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">800</text>
-  <line x1="90" y1="121.5" x2="1110" y2="121.5" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
-  <text x="76" y="125.5" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">1200</text>
-  <line x1="90" y1="84.0" x2="1110" y2="84.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
-  <text x="76" y="88.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">1600</text>
-  <text x="461.4" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">64k</text>
-  <text x="647.1" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">96k</text>
-  <text x="832.7" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">128k</text>
-  <text x="1018.4" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">160k</text>
-  <polyline points="461.4,90.2 647.1,111.1 832.7,141.3" fill="none" stroke="#d9480f" stroke-width="3"/>
-  <polyline points="832.7,141.3 1018.4,232.7" fill="none"
-            stroke="#c92a2a" stroke-width="3" stroke-dasharray="6 6"/>
-
-  <circle cx="461.4" cy="90.2" r="6" fill="#d9480f"/>
-  <text x="461.4" y="76.2" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">1534</text>
-  <circle cx="647.1" cy="111.1" r="6" fill="#d9480f"/>
-  <text x="647.1" y="97.1" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">1311</text>
-  <circle cx="832.7" cy="141.3" r="6" fill="#d9480f"/>
-  <text x="832.7" y="127.3" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">989</text>
-  <circle cx="1018.4" cy="232.7" r="6" fill="#c92a2a"/>
-  <text x="1018.4" y="218.7" fill="#c92a2a" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">14.2*</text>
-  <text x="90" y="30" fill="#1f2328" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">llama.cpp prefill tok/s against window &#183; RTX 5080 16 GB, display attached</text>
-  <text x="1110" y="280" fill="#c92a2a" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">*160k: 14.2 tok/s at 2% depth, cancelled (VRAM wall)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="Prefill speed vs prompt depth across llama.cpp and Strata">
+  <rect width="1200" height="340" fill="#ffffff"/>
+  <text x="84" y="30" fill="#1f2328" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Prefill tok/s vs prompt depth &#183; IQ3_S on RTX 5080 16 GB, display attached</text>
+  <text x="84" y="50" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5">llama.cpp b12803 (q8_0 KV) vs Strata 0.1.71 (32k &amp; --kv fp8 at 128k/256k)</text>
+  <line x1="84" y1="258.0" x2="1138" y2="258.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <text x="72" y="262.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">0</text>
+  <line x1="84" y1="213.0" x2="1138" y2="213.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <text x="72" y="217.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">500</text>
+  <line x1="84" y1="168.0" x2="1138" y2="168.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <text x="72" y="172.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">1000</text>
+  <line x1="84" y1="123.0" x2="1138" y2="123.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <text x="72" y="127.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">1500</text>
+  <line x1="84" y1="78.0" x2="1138" y2="78.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <text x="72" y="82.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">2000</text>
+  <text x="84.0" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">0k</text>
+  <text x="212.5" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">25k</text>
+  <text x="341.1" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">50k</text>
+  <text x="469.6" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">75k</text>
+  <text x="598.1" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">100k</text>
+  <text x="726.7" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">125k</text>
+  <text x="855.2" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">150k</text>
+  <text x="983.8" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">175k</text>
+  <text x="1112.3" y="278" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">200k</text>
+  <polyline points="105.0,88.9 210.1,112.6 338.9,119.9 462.2,140.0 588.1,169.0" fill="none" stroke="#0969da" stroke-width="2.8"/>
+  <polyline points="588.1,169.0 715.8,256.7" fill="none" stroke="#c92a2a" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <polyline points="105.0,109.3 210.1,125.8 339.2,147.3 461.8,158.0 587.5,167.9" fill="none" stroke="#1a7f37" stroke-width="2.8"/>
+  <polyline points="587.5,167.9 1093.6,196.1" fill="none" stroke="#d9480f" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <circle cx="105.0" cy="88.9" r="4.5" fill="#0969da"/>
+  <text x="113.0" y="77.9" fill="#0969da" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="start">1879</text>
+  <circle cx="210.1" cy="112.6" r="4.5" fill="#0969da"/>
+  <text x="210.1" y="100.6" fill="#0969da" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">1616</text>
+  <circle cx="338.9" cy="119.9" r="4.5" fill="#0969da"/>
+  <text x="338.9" y="107.9" fill="#0969da" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">1534</text>
+  <circle cx="462.2" cy="140.0" r="4.5" fill="#0969da"/>
+  <text x="462.2" y="128.0" fill="#0969da" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">1311</text>
+  <circle cx="588.1" cy="169.0" r="4.5" fill="#0969da"/>
+  <text x="578.1" y="187.0" fill="#0969da" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="end">989</text>
+  <circle cx="715.8" cy="256.7" r="5" fill="#c92a2a"/>
+  <text x="725.8" y="248.7" fill="#c92a2a" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="start">14.2* (160k VRAM wall, cancelled)</text>
+  <circle cx="105.0" cy="109.3" r="4.5" fill="#1a7f37"/>
+  <text x="113.0" y="126.3" fill="#1a7f37" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="start">1652</text>
+  <circle cx="210.1" cy="125.8" r="4.5" fill="#1a7f37"/>
+  <text x="210.1" y="143.8" fill="#1a7f37" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">1469</text>
+  <circle cx="339.2" cy="147.3" r="4.5" fill="#1a7f37"/>
+  <text x="339.2" y="165.3" fill="#1a7f37" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">1230</text>
+  <circle cx="461.8" cy="158.0" r="4.5" fill="#1a7f37"/>
+  <text x="461.8" y="176.0" fill="#1a7f37" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">1111</text>
+  <circle cx="587.5" cy="167.9" r="4.5" fill="#1a7f37"/>
+  <text x="597.5" y="156.9" fill="#1a7f37" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="start">1001</text>
+  <circle cx="1093.6" cy="196.1" r="5" fill="#d9480f"/>
+  <text x="1093.6" y="182.1" fill="#d9480f" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="end">687 (256k fp8: decode 7.2)</text>
+  <line x1="84" y1="308" x2="102" y2="308" stroke="#0969da" stroke-width="2.6"/>
+  <text x="108" y="312" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">llama.cpp q8_0 KV (ceiling 128k)</text>
+  <line x1="374" y1="308" x2="392" y2="308" stroke="#1a7f37" stroke-width="2.6"/>
+  <text x="398" y="312" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">Strata 0.1.71 --kv fp8 (ties @98k)</text>
+  <line x1="684" y1="308" x2="702" y2="308" stroke="#d9480f" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <text x="708" y="312" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">Strata 256k fp8 (decode collapses)</text>
+  <line x1="979" y1="308" x2="997" y2="308" stroke="#c92a2a" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <text x="1003" y="312" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">llama.cpp 160k (*2% depth)</text>
 </svg>
