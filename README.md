@@ -1,6 +1,8 @@
 # Inkling-2-Mini-Hotwire
 ### SC117's abliterated weights, hotwired into ISTA-DASLab's quantisations. Ignition bypassed, engine intact.
 
+![Inkling-2-Mini-Hotwire: ignition bypassed, engine intact](assets/hotwire-launch-card.png)
+
 *Unofficial derivative work. Not affiliated with or endorsed by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.*
 
 **This GitHub repository (`nier-miss/Inkling-2-Mini-Hotwire`) is the method, scripts, and verification
