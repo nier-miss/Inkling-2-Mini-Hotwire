@@ -18,3 +18,5 @@ strata-*.log
 llama-*.log
 srv-*.log
 ladder*.json
+strata-deep-*.json
+*-deep-*.json
