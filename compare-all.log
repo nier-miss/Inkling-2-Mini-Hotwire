@@ -1,0 +1,26 @@
+layer 4   done
+layer 5   done
+layer 6   done
+layer 7   done
+layer 8   done
+layer 9   done
+layer 10  done
+layer 11  done
+layer 12  done
+layer 13  done
+layer 14  done
+layer 15  done
+layer 16  done
+layer 17  done
+layer 18  done
+layer 19  done
+layer 20  done
+layer 21  done
+layer 22  done
+layer 23  done
+
+build          mean   median      min layers<0.8
+IQ3_S         0.904    0.906    0.667        1  blk.21
+Q2_K_XL       0.759    0.790    0.487       11  blk.5, blk.6, blk.7, blk.9, blk.13, blk.15, blk.17, blk.20, blk.21, blk.22, blk.23
+IQ3_XXS       0.827    0.886    0.574        7  blk.5, blk.7, blk.10, blk.18, blk.19, blk.21, blk.23
+IQ2_S         0.692    0.688    0.468       15  blk.4, blk.5, blk.6, blk.7, blk.10, blk.12, blk.15, blk.16, blk.17, blk.18, blk.19, blk.20, blk.21, blk.22, blk.23

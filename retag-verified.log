@@ -1,0 +1,13 @@
+Inkling-2-Mini-Hotwire-IQ3_S.gguf
+  data region: identical  (11420746752 bytes compared)
+  replaced in place, size 11432724608 -> 11432725280 (+672 header)
+
+Inkling-2-Mini-Hotwire-IQ3_XXS.gguf
+  data region: identical  (10611600384 bytes compared)
+  replaced in place, size 10623578240 -> 10623578912 (+672 header)
+
+Inkling-2-Mini-Hotwire-Q2_K_XL.gguf
+  data region: identical  (9803707392 bytes compared)
+  replaced in place, size 9815685248 -> 9815685920 (+672 header)
+
+ALL PASS

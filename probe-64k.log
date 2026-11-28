@@ -1,0 +1,3 @@
+model Inkling-2-Mini-Hotwire-IQ3_S.gguf window 65536 target depth 49152
+loaded, vram 13544 MiB
+{"prompt_tokens": 49625, "prefill": 1535.2, "decode": 69.5, "wall_s": 38.1, "needle": false, "alive_after": true, "vram_after": 13570}

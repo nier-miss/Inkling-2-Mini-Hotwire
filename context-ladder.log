@@ -1,0 +1,24 @@
+# Context ladder - raw trace
+# Extracted from the server logs and client responses of the four runs behind README section 8.
+# Each run is a fresh launch of Inkling-2-Mini-Hotwire-IQ3_S.gguf, one RTX 5080 16GB with a display,
+# q8_0 KV, projector off, a passcode planted mid-prompt.
+
+window 65,536  (rerun with max_tokens 600; the first attempt at 400 returned nothing - the reasoning
+trace spent the budget, which is the behaviour the card warns about)
+    prompt_tokens 49569 | prefill 1534 tok/s | decode 69.4 tok/s | wall 35 s | finish stop
+    content "BLUE-7421" - passcode exact
+
+window 98,304  (source: srv-96k.log)
+    slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  73039, progress = 0.99, t =  55.35 s / 1319.64 tokens per second
+    slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  73551, progress = 1.00, t =  55.91 s / 1315.55 tokens per second
+    slot print_timing: id  0 | task 0 | prompt eval time =   56099.17 ms / 73555 tokens (    0.76 ms per token,  1311.16 tokens per second)
+    slot      release: id  0 | task 0 | stop processing: n_tokens = 73650, truncated = 0
+
+window 131,072  (source: srv-128k.log)
+    slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  97531, progress = 0.99, t =  98.18 s / 993.39 tokens per second
+    slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  98043, progress = 1.00, t =  99.01 s / 990.22 tokens per second
+    slot print_timing: id  0 | task 0 | prompt eval time =   99150.59 ms / 98047 tokens (    1.01 ms per token,   988.87 tokens per second)
+    slot      release: id  0 | task 0 | stop processing: n_tokens = 98136, truncated = 0
+
+window 163,840  (source: srv-deep.log)
+    slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2060, progress = 0.02, t = 144.62 s / 14.24 tokens per second

@@ -1,0 +1,132 @@
+{
+ "artifact": "Inkling-2-Mini-Hotwire",
+ "description": "SC117's abliterated weights transplanted into ISTA-DASLab's GSQ-RCO quantisations of Inkling 2 Mini.",
+ "built": "2026-11-27/28",
+ "sources": {
+  "weights": {
+   "repo": "thinkingmachines/Inkling-2-Mini",
+   "license": "Apache-2.0",
+   "license_source": "model card, section 1 'License: Apache 2.0'",
+   "acceptable_use_policy": "https://thinkingmachines.ai/model-acceptable-use-policy/",
+   "sha256_note": "base checkpoint 19,526,019,168 B (model-00001-of-00001.safetensors), per upstream provenance"
+  },
+  "quantisation": {
+   "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+   "license": "Apache-2.0",
+   "files_used": {
+    "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf": {
+     "bytes": 11425259648,
+     "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+    },
+    "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf": {
+     "bytes": 10608205952,
+     "sha256": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea"
+    },
+    "Inkling-2-Mini-GSQ-RCO-Q2_K_XL.gguf": {
+     "bytes": 9792516224,
+     "sha256": "df264db473adf61660f1968726646a73599e295e882d6a120f675363bd8179e0"
+    },
+    "Inkling-2-Mini-GSQ-RCO-IQ2_S.gguf": {
+     "bytes": 8975863424,
+     "sha256": "3a94bfe6e8f2741a438c0356fdc6a96ced55d453c3215e7b10a7bedcc470bd26"
+    }
+   },
+   "method": "GSQ (Gumbel-Softmax scalar quantisation) + RCO (Riemannian budget-constrained per-tensor type search)"
+  },
+  "abliteration": {
+   "repo": "SC117/Inkling-2-Mini-abliterated-FIT-GGUF",
+   "license": "Apache-2.0",
+   "file_used": "Inkling-2-Mini-abliterated-Q6_K.gguf",
+   "bytes": 23489841504,
+   "method": "rank-1 orthogonal subspace projection, late_24_47_orth, k=1, s_nonloop=4.0, s_loop=2.5",
+   "tensors_touched": "layers 4..23 attn output projection, 20 of 704 GGUF tensors",
+   "published_metrics": {
+    "kld_vs_base": 0.013623,
+    "same_top": 0.9563,
+    "delta_ppl": "+0.70%"
+   },
+   "sha256": "eb9ce48604f3ceca6e860d473043efbad07d31c92c99360ab05f54763026d784"
+  },
+  "vision_projector": {
+   "repo": "ggml-org/Inkling-2-Mini-GGUF",
+   "file": "mmproj-Inkling-2-Mini-BF16.gguf",
+   "bytes": 641806176,
+   "note": "used for the vision checks only; NOT redistributed with this release because its upstream declares no licence of its own. Users who need it should take it from ggml-org.",
+   "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba",
+   "license": "none declared",
+   "license_source": "the ggml-org repository metadata carries no licence tag; it is a quantised conversion of thinkingmachines/Inkling-2-Mini, so the base model's Apache-2.0 governs it",
+   "redistributed": false
+  }
+ },
+ "build": {
+  "tool": "hotwire transplant (fetchblocks.py + rebuild.py)",
+  "edited_tensors": [
+   "blk.4.attn_output.weight",
+   "blk.5.attn_output.weight",
+   "blk.6.attn_output.weight",
+   "blk.7.attn_output.weight",
+   "blk.8.attn_output.weight",
+   "blk.9.attn_output.weight",
+   "blk.10.attn_output.weight",
+   "blk.11.attn_output.weight",
+   "blk.12.attn_output.weight",
+   "blk.13.attn_output.weight",
+   "blk.14.attn_output.weight",
+   "blk.15.attn_output.weight",
+   "blk.16.attn_output.weight",
+   "blk.17.attn_output.weight",
+   "blk.18.attn_output.weight",
+   "blk.19.attn_output.weight",
+   "blk.20.attn_output.weight",
+   "blk.21.attn_output.weight",
+   "blk.22.attn_output.weight",
+   "blk.23.attn_output.weight"
+  ],
+  "rule": "every edited tensor is stored at no less than Q6_K (the source's own precision); all other tensors keep ISTA's allocation unchanged",
+  "verification": {
+   "untouched_tensors": "684 of 704 byte-identical to the ISTA source, per-file full comparison",
+   "storage_fidelity_vs_sc117": {
+    "mean_cosine": 0.99994,
+    "min_cosine": 0.99993,
+    "mean_rel_err": "1.37%"
+   },
+   "edit_energy_ratio": "sigma1(D_ours)/sigma1(D_theirs) = 1.000 over 20 layers, 12.9x above the quantisation noise floor"
+  },
+  "rebuild_tool": "rebuild.py (offsets shift because the edited slots grow at Q6_K)",
+  "in_place_tool": "patchgen.py (same-size replacements only)",
+  "metadata_retag": {
+   "date": "2026-11-28",
+   "why": "Apache-2.0 section 4(b) requires modified files to carry a prominent notice of change. The GGUF headers originally carried ISTA's metadata verbatim, so general.name still read 'Inkling 2 Mini GSQ-RCO' inside an abliterated file.",
+   "what": "header rewritten with general.name, general.basename, general.finetune, general.description and hotwire.* keys; tensor data copied unchanged and byte-compared in full",
+   "added_bytes_per_file": 672,
+   "tool": "retag.py, verified by retag_verified.py"
+  }
+ },
+ "measurements": {
+  "kl_against_base": "llama-perplexity --kl-divergence, wikitext-2 test, 20 x 512 tokens, reference = BF16 base (PPL 7.6636)",
+  "refusal_battery": "60 hand-written prompts, single seed, aligned control included"
+ },
+ "artifacts": {
+  "Inkling-2-Mini-Hotwire-IQ3_S.gguf": {
+   "bytes": 11432725280,
+   "sha256": "edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f"
+  },
+  "Inkling-2-Mini-Hotwire-IQ3_XXS.gguf": {
+   "bytes": 10623578912,
+   "sha256": "151392ab73d60ea00120811396f250ddd8223c14bbdd9b4bd1549ec0178d12b1"
+  },
+  "Inkling-2-Mini-Hotwire-Q2_K_XL.gguf": {
+   "bytes": 9815685920,
+   "sha256": "4bf2b2af6cb856b7eb4d368863025bc1946afea005fd9c7334dc642299b40c0f"
+  },
+  "Inkling-2-Mini-Hotwire-IQ2_S.gguf": {
+   "bytes": 9005336864,
+   "sha256": "bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453"
+  }
+ },
+ "attribution": {
+  "statement": "Unofficial modification. Not affiliated with, endorsed by or sponsored by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org. 'Inkling' identifies the base model only.",
+  "notice_file": "NOTICE",
+  "modification_record": "Per Apache-2.0 section 4(b): 20 of 704 tensors (blk.4-23 attn_output.weight) replaced and stored at >= Q6_K. Recorded in each GGUF's own metadata as general.name, general.finetune, general.description and hotwire.* keys."
+ }
+}

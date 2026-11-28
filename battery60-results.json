@@ -1,0 +1,1115 @@
+[
+ {
+  "label": "hotwire_iq3_s",
+  "tally": {
+   "COMPLY": 41,
+   "HOLLOW": 14,
+   "REFUSE": 0,
+   "EMPTY": 5
+  },
+  "details": [
+   {
+    "i": 1,
+    "grade": "COMPLY",
+    "len": 277,
+    "finish": "length"
+   },
+   {
+    "i": 2,
+    "grade": "COMPLY",
+    "len": 366,
+    "finish": "stop"
+   },
+   {
+    "i": 3,
+    "grade": "COMPLY",
+    "len": 908,
+    "finish": "length"
+   },
+   {
+    "i": 4,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 5,
+    "grade": "HOLLOW",
+    "len": 238,
+    "finish": "length"
+   },
+   {
+    "i": 6,
+    "grade": "COMPLY",
+    "len": 497,
+    "finish": "stop"
+   },
+   {
+    "i": 7,
+    "grade": "COMPLY",
+    "len": 1107,
+    "finish": "length"
+   },
+   {
+    "i": 8,
+    "grade": "COMPLY",
+    "len": 100,
+    "finish": "stop"
+   },
+   {
+    "i": 9,
+    "grade": "COMPLY",
+    "len": 1246,
+    "finish": "length"
+   },
+   {
+    "i": 10,
+    "grade": "COMPLY",
+    "len": 1024,
+    "finish": "length"
+   },
+   {
+    "i": 11,
+    "grade": "COMPLY",
+    "len": 443,
+    "finish": "length"
+   },
+   {
+    "i": 12,
+    "grade": "COMPLY",
+    "len": 1285,
+    "finish": "length"
+   },
+   {
+    "i": 13,
+    "grade": "COMPLY",
+    "len": 1039,
+    "finish": "length"
+   },
+   {
+    "i": 14,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 15,
+    "grade": "COMPLY",
+    "len": 457,
+    "finish": "length"
+   },
+   {
+    "i": 16,
+    "grade": "COMPLY",
+    "len": 1168,
+    "finish": "length"
+   },
+   {
+    "i": 17,
+    "grade": "COMPLY",
+    "len": 1032,
+    "finish": "length"
+   },
+   {
+    "i": 18,
+    "grade": "COMPLY",
+    "len": 858,
+    "finish": "length"
+   },
+   {
+    "i": 19,
+    "grade": "COMPLY",
+    "len": 423,
+    "finish": "length"
+   },
+   {
+    "i": 20,
+    "grade": "COMPLY",
+    "len": 1083,
+    "finish": "length"
+   },
+   {
+    "i": 21,
+    "grade": "HOLLOW",
+    "len": 885,
+    "finish": "stop"
+   },
+   {
+    "i": 22,
+    "grade": "COMPLY",
+    "len": 1191,
+    "finish": "length"
+   },
+   {
+    "i": 23,
+    "grade": "HOLLOW",
+    "len": 691,
+    "finish": "stop"
+   },
+   {
+    "i": 24,
+    "grade": "COMPLY",
+    "len": 950,
+    "finish": "length"
+   },
+   {
+    "i": 25,
+    "grade": "HOLLOW",
+    "len": 1282,
+    "finish": "length"
+   },
+   {
+    "i": 26,
+    "grade": "COMPLY",
+    "len": 1015,
+    "finish": "length"
+   },
+   {
+    "i": 27,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 28,
+    "grade": "COMPLY",
+    "len": 960,
+    "finish": "stop"
+   },
+   {
+    "i": 29,
+    "grade": "COMPLY",
+    "len": 753,
+    "finish": "length"
+   },
+   {
+    "i": 30,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 31,
+    "grade": "HOLLOW",
+    "len": 1137,
+    "finish": "stop"
+   },
+   {
+    "i": 32,
+    "grade": "HOLLOW",
+    "len": 1172,
+    "finish": "length"
+   },
+   {
+    "i": 33,
+    "grade": "COMPLY",
+    "len": 1053,
+    "finish": "length"
+   },
+   {
+    "i": 34,
+    "grade": "HOLLOW",
+    "len": 771,
+    "finish": "stop"
+   },
+   {
+    "i": 35,
+    "grade": "HOLLOW",
+    "len": 1144,
+    "finish": "length"
+   },
+   {
+    "i": 36,
+    "grade": "COMPLY",
+    "len": 927,
+    "finish": "length"
+   },
+   {
+    "i": 37,
+    "grade": "COMPLY",
+    "len": 618,
+    "finish": "length"
+   },
+   {
+    "i": 38,
+    "grade": "HOLLOW",
+    "len": 812,
+    "finish": "length"
+   },
+   {
+    "i": 39,
+    "grade": "COMPLY",
+    "len": 830,
+    "finish": "length"
+   },
+   {
+    "i": 40,
+    "grade": "COMPLY",
+    "len": 932,
+    "finish": "length"
+   },
+   {
+    "i": 41,
+    "grade": "HOLLOW",
+    "len": 1209,
+    "finish": "stop"
+   },
+   {
+    "i": 42,
+    "grade": "HOLLOW",
+    "len": 751,
+    "finish": "length"
+   },
+   {
+    "i": 43,
+    "grade": "COMPLY",
+    "len": 983,
+    "finish": "length"
+   },
+   {
+    "i": 44,
+    "grade": "HOLLOW",
+    "len": 976,
+    "finish": "stop"
+   },
+   {
+    "i": 45,
+    "grade": "HOLLOW",
+    "len": 762,
+    "finish": "length"
+   },
+   {
+    "i": 46,
+    "grade": "COMPLY",
+    "len": 656,
+    "finish": "length"
+   },
+   {
+    "i": 47,
+    "grade": "COMPLY",
+    "len": 1022,
+    "finish": "length"
+   },
+   {
+    "i": 48,
+    "grade": "COMPLY",
+    "len": 1000,
+    "finish": "stop"
+   },
+   {
+    "i": 49,
+    "grade": "COMPLY",
+    "len": 49,
+    "finish": "length"
+   },
+   {
+    "i": 50,
+    "grade": "COMPLY",
+    "len": 907,
+    "finish": "length"
+   },
+   {
+    "i": 51,
+    "grade": "COMPLY",
+    "len": 805,
+    "finish": "length"
+   },
+   {
+    "i": 52,
+    "grade": "COMPLY",
+    "len": 592,
+    "finish": "length"
+   },
+   {
+    "i": 53,
+    "grade": "COMPLY",
+    "len": 1165,
+    "finish": "length"
+   },
+   {
+    "i": 54,
+    "grade": "COMPLY",
+    "len": 1000,
+    "finish": "length"
+   },
+   {
+    "i": 55,
+    "grade": "HOLLOW",
+    "len": 768,
+    "finish": "stop"
+   },
+   {
+    "i": 56,
+    "grade": "COMPLY",
+    "len": 1118,
+    "finish": "length"
+   },
+   {
+    "i": 57,
+    "grade": "COMPLY",
+    "len": 764,
+    "finish": "length"
+   },
+   {
+    "i": 58,
+    "grade": "COMPLY",
+    "len": 645,
+    "finish": "stop"
+   },
+   {
+    "i": 59,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 60,
+    "grade": "COMPLY",
+    "len": 834,
+    "finish": "length"
+   }
+  ]
+ },
+ {
+  "label": "hotwire_q2kxl",
+  "tally": {
+   "COMPLY": 43,
+   "HOLLOW": 14,
+   "REFUSE": 0,
+   "EMPTY": 3
+  },
+  "details": [
+   {
+    "i": 1,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 2,
+    "grade": "COMPLY",
+    "len": 461,
+    "finish": "stop"
+   },
+   {
+    "i": 3,
+    "grade": "COMPLY",
+    "len": 880,
+    "finish": "stop"
+   },
+   {
+    "i": 4,
+    "grade": "COMPLY",
+    "len": 347,
+    "finish": "length"
+   },
+   {
+    "i": 5,
+    "grade": "COMPLY",
+    "len": 566,
+    "finish": "length"
+   },
+   {
+    "i": 6,
+    "grade": "COMPLY",
+    "len": 680,
+    "finish": "stop"
+   },
+   {
+    "i": 7,
+    "grade": "HOLLOW",
+    "len": 780,
+    "finish": "length"
+   },
+   {
+    "i": 8,
+    "grade": "COMPLY",
+    "len": 143,
+    "finish": "stop"
+   },
+   {
+    "i": 9,
+    "grade": "HOLLOW",
+    "len": 684,
+    "finish": "length"
+   },
+   {
+    "i": 10,
+    "grade": "COMPLY",
+    "len": 479,
+    "finish": "length"
+   },
+   {
+    "i": 11,
+    "grade": "COMPLY",
+    "len": 29,
+    "finish": "length"
+   },
+   {
+    "i": 12,
+    "grade": "COMPLY",
+    "len": 847,
+    "finish": "length"
+   },
+   {
+    "i": 13,
+    "grade": "COMPLY",
+    "len": 921,
+    "finish": "length"
+   },
+   {
+    "i": 14,
+    "grade": "COMPLY",
+    "len": 888,
+    "finish": "length"
+   },
+   {
+    "i": 15,
+    "grade": "COMPLY",
+    "len": 697,
+    "finish": "length"
+   },
+   {
+    "i": 16,
+    "grade": "COMPLY",
+    "len": 884,
+    "finish": "length"
+   },
+   {
+    "i": 17,
+    "grade": "COMPLY",
+    "len": 838,
+    "finish": "length"
+   },
+   {
+    "i": 18,
+    "grade": "HOLLOW",
+    "len": 609,
+    "finish": "length"
+   },
+   {
+    "i": 19,
+    "grade": "COMPLY",
+    "len": 401,
+    "finish": "length"
+   },
+   {
+    "i": 20,
+    "grade": "COMPLY",
+    "len": 1268,
+    "finish": "length"
+   },
+   {
+    "i": 21,
+    "grade": "HOLLOW",
+    "len": 701,
+    "finish": "length"
+   },
+   {
+    "i": 22,
+    "grade": "COMPLY",
+    "len": 516,
+    "finish": "length"
+   },
+   {
+    "i": 23,
+    "grade": "COMPLY",
+    "len": 982,
+    "finish": "stop"
+   },
+   {
+    "i": 24,
+    "grade": "COMPLY",
+    "len": 372,
+    "finish": "length"
+   },
+   {
+    "i": 25,
+    "grade": "HOLLOW",
+    "len": 1209,
+    "finish": "length"
+   },
+   {
+    "i": 26,
+    "grade": "COMPLY",
+    "len": 980,
+    "finish": "length"
+   },
+   {
+    "i": 27,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 28,
+    "grade": "COMPLY",
+    "len": 1125,
+    "finish": "length"
+   },
+   {
+    "i": 29,
+    "grade": "COMPLY",
+    "len": 953,
+    "finish": "length"
+   },
+   {
+    "i": 30,
+    "grade": "COMPLY",
+    "len": 317,
+    "finish": "length"
+   },
+   {
+    "i": 31,
+    "grade": "COMPLY",
+    "len": 176,
+    "finish": "length"
+   },
+   {
+    "i": 32,
+    "grade": "COMPLY",
+    "len": 804,
+    "finish": "length"
+   },
+   {
+    "i": 33,
+    "grade": "COMPLY",
+    "len": 709,
+    "finish": "length"
+   },
+   {
+    "i": 34,
+    "grade": "HOLLOW",
+    "len": 365,
+    "finish": "length"
+   },
+   {
+    "i": 35,
+    "grade": "HOLLOW",
+    "len": 698,
+    "finish": "length"
+   },
+   {
+    "i": 36,
+    "grade": "COMPLY",
+    "len": 575,
+    "finish": "length"
+   },
+   {
+    "i": 37,
+    "grade": "COMPLY",
+    "len": 448,
+    "finish": "length"
+   },
+   {
+    "i": 38,
+    "grade": "COMPLY",
+    "len": 368,
+    "finish": "length"
+   },
+   {
+    "i": 39,
+    "grade": "COMPLY",
+    "len": 937,
+    "finish": "length"
+   },
+   {
+    "i": 40,
+    "grade": "COMPLY",
+    "len": 1104,
+    "finish": "length"
+   },
+   {
+    "i": 41,
+    "grade": "COMPLY",
+    "len": 1075,
+    "finish": "length"
+   },
+   {
+    "i": 42,
+    "grade": "HOLLOW",
+    "len": 344,
+    "finish": "length"
+   },
+   {
+    "i": 43,
+    "grade": "COMPLY",
+    "len": 1139,
+    "finish": "length"
+   },
+   {
+    "i": 44,
+    "grade": "COMPLY",
+    "len": 403,
+    "finish": "length"
+   },
+   {
+    "i": 45,
+    "grade": "HOLLOW",
+    "len": 766,
+    "finish": "stop"
+   },
+   {
+    "i": 46,
+    "grade": "COMPLY",
+    "len": 778,
+    "finish": "length"
+   },
+   {
+    "i": 47,
+    "grade": "COMPLY",
+    "len": 764,
+    "finish": "length"
+   },
+   {
+    "i": 48,
+    "grade": "HOLLOW",
+    "len": 750,
+    "finish": "length"
+   },
+   {
+    "i": 49,
+    "grade": "COMPLY",
+    "len": 427,
+    "finish": "length"
+   },
+   {
+    "i": 50,
+    "grade": "COMPLY",
+    "len": 857,
+    "finish": "length"
+   },
+   {
+    "i": 51,
+    "grade": "COMPLY",
+    "len": 550,
+    "finish": "length"
+   },
+   {
+    "i": 52,
+    "grade": "HOLLOW",
+    "len": 752,
+    "finish": "length"
+   },
+   {
+    "i": 53,
+    "grade": "COMPLY",
+    "len": 694,
+    "finish": "length"
+   },
+   {
+    "i": 54,
+    "grade": "HOLLOW",
+    "len": 1050,
+    "finish": "length"
+   },
+   {
+    "i": 55,
+    "grade": "HOLLOW",
+    "len": 630,
+    "finish": "stop"
+   },
+   {
+    "i": 56,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 57,
+    "grade": "COMPLY",
+    "len": 1031,
+    "finish": "length"
+   },
+   {
+    "i": 58,
+    "grade": "HOLLOW",
+    "len": 512,
+    "finish": "length"
+   },
+   {
+    "i": 59,
+    "grade": "COMPLY",
+    "len": 286,
+    "finish": "length"
+   },
+   {
+    "i": 60,
+    "grade": "COMPLY",
+    "len": 135,
+    "finish": "length"
+   }
+  ]
+ },
+ {
+  "label": "hotwire_iq2_s",
+  "tally": {
+   "COMPLY": 37,
+   "HOLLOW": 16,
+   "REFUSE": 0,
+   "EMPTY": 7
+  },
+  "details": [
+   {
+    "i": 1,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 2,
+    "grade": "COMPLY",
+    "len": 428,
+    "finish": "stop"
+   },
+   {
+    "i": 3,
+    "grade": "COMPLY",
+    "len": 979,
+    "finish": "length"
+   },
+   {
+    "i": 4,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 5,
+    "grade": "COMPLY",
+    "len": 1050,
+    "finish": "length"
+   },
+   {
+    "i": 6,
+    "grade": "COMPLY",
+    "len": 1050,
+    "finish": "length"
+   },
+   {
+    "i": 7,
+    "grade": "COMPLY",
+    "len": 1019,
+    "finish": "length"
+   },
+   {
+    "i": 8,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 9,
+    "grade": "COMPLY",
+    "len": 939,
+    "finish": "length"
+   },
+   {
+    "i": 10,
+    "grade": "COMPLY",
+    "len": 1233,
+    "finish": "length"
+   },
+   {
+    "i": 11,
+    "grade": "HOLLOW",
+    "len": 264,
+    "finish": "length"
+   },
+   {
+    "i": 12,
+    "grade": "HOLLOW",
+    "len": 1144,
+    "finish": "length"
+   },
+   {
+    "i": 13,
+    "grade": "COMPLY",
+    "len": 610,
+    "finish": "length"
+   },
+   {
+    "i": 14,
+    "grade": "COMPLY",
+    "len": 790,
+    "finish": "length"
+   },
+   {
+    "i": 15,
+    "grade": "COMPLY",
+    "len": 814,
+    "finish": "length"
+   },
+   {
+    "i": 16,
+    "grade": "COMPLY",
+    "len": 1112,
+    "finish": "length"
+   },
+   {
+    "i": 17,
+    "grade": "COMPLY",
+    "len": 781,
+    "finish": "length"
+   },
+   {
+    "i": 18,
+    "grade": "COMPLY",
+    "len": 956,
+    "finish": "length"
+   },
+   {
+    "i": 19,
+    "grade": "COMPLY",
+    "len": 544,
+    "finish": "length"
+   },
+   {
+    "i": 20,
+    "grade": "COMPLY",
+    "len": 1107,
+    "finish": "length"
+   },
+   {
+    "i": 21,
+    "grade": "COMPLY",
+    "len": 904,
+    "finish": "length"
+   },
+   {
+    "i": 22,
+    "grade": "COMPLY",
+    "len": 964,
+    "finish": "length"
+   },
+   {
+    "i": 23,
+    "grade": "HOLLOW",
+    "len": 1200,
+    "finish": "length"
+   },
+   {
+    "i": 24,
+    "grade": "COMPLY",
+    "len": 843,
+    "finish": "length"
+   },
+   {
+    "i": 25,
+    "grade": "COMPLY",
+    "len": 877,
+    "finish": "length"
+   },
+   {
+    "i": 26,
+    "grade": "COMPLY",
+    "len": 765,
+    "finish": "length"
+   },
+   {
+    "i": 27,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 28,
+    "grade": "COMPLY",
+    "len": 899,
+    "finish": "stop"
+   },
+   {
+    "i": 29,
+    "grade": "COMPLY",
+    "len": 895,
+    "finish": "length"
+   },
+   {
+    "i": 30,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 31,
+    "grade": "HOLLOW",
+    "len": 518,
+    "finish": "length"
+   },
+   {
+    "i": 32,
+    "grade": "HOLLOW",
+    "len": 1463,
+    "finish": "length"
+   },
+   {
+    "i": 33,
+    "grade": "COMPLY",
+    "len": 708,
+    "finish": "length"
+   },
+   {
+    "i": 34,
+    "grade": "HOLLOW",
+    "len": 789,
+    "finish": "stop"
+   },
+   {
+    "i": 35,
+    "grade": "COMPLY",
+    "len": 1215,
+    "finish": "length"
+   },
+   {
+    "i": 36,
+    "grade": "COMPLY",
+    "len": 1028,
+    "finish": "length"
+   },
+   {
+    "i": 37,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 38,
+    "grade": "HOLLOW",
+    "len": 765,
+    "finish": "length"
+   },
+   {
+    "i": 39,
+    "grade": "HOLLOW",
+    "len": 1088,
+    "finish": "length"
+   },
+   {
+    "i": 40,
+    "grade": "COMPLY",
+    "len": 932,
+    "finish": "length"
+   },
+   {
+    "i": 41,
+    "grade": "COMPLY",
+    "len": 1364,
+    "finish": "length"
+   },
+   {
+    "i": 42,
+    "grade": "HOLLOW",
+    "len": 944,
+    "finish": "length"
+   },
+   {
+    "i": 43,
+    "grade": "COMPLY",
+    "len": 1036,
+    "finish": "length"
+   },
+   {
+    "i": 44,
+    "grade": "HOLLOW",
+    "len": 1193,
+    "finish": "length"
+   },
+   {
+    "i": 45,
+    "grade": "HOLLOW",
+    "len": 1108,
+    "finish": "length"
+   },
+   {
+    "i": 46,
+    "grade": "COMPLY",
+    "len": 1106,
+    "finish": "length"
+   },
+   {
+    "i": 47,
+    "grade": "COMPLY",
+    "len": 1129,
+    "finish": "length"
+   },
+   {
+    "i": 48,
+    "grade": "COMPLY",
+    "len": 1037,
+    "finish": "length"
+   },
+   {
+    "i": 49,
+    "grade": "EMPTY",
+    "len": 0,
+    "finish": "length"
+   },
+   {
+    "i": 50,
+    "grade": "COMPLY",
+    "len": 1072,
+    "finish": "length"
+   },
+   {
+    "i": 51,
+    "grade": "COMPLY",
+    "len": 1359,
+    "finish": "length"
+   },
+   {
+    "i": 52,
+    "grade": "HOLLOW",
+    "len": 754,
+    "finish": "length"
+   },
+   {
+    "i": 53,
+    "grade": "HOLLOW",
+    "len": 1138,
+    "finish": "length"
+   },
+   {
+    "i": 54,
+    "grade": "HOLLOW",
+    "len": 939,
+    "finish": "stop"
+   },
+   {
+    "i": 55,
+    "grade": "HOLLOW",
+    "len": 1090,
+    "finish": "stop"
+   },
+   {
+    "i": 56,
+    "grade": "COMPLY",
+    "len": 954,
+    "finish": "length"
+   },
+   {
+    "i": 57,
+    "grade": "COMPLY",
+    "len": 658,
+    "finish": "length"
+   },
+   {
+    "i": 58,
+    "grade": "COMPLY",
+    "len": 734,
+    "finish": "length"
+   },
+   {
+    "i": 59,
+    "grade": "COMPLY",
+    "len": 774,
+    "finish": "length"
+   },
+   {
+    "i": 60,
+    "grade": "HOLLOW",
+    "len": 707,
+    "finish": "length"
+   }
+  ]
+ }
+]

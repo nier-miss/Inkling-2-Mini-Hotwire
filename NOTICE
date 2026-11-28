@@ -1,0 +1,50 @@
+Inkling-2-Mini-Hotwire
+======================
+
+This is an unofficial derivative work. It is not affiliated with, endorsed by or
+sponsored by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org. The name
+"Inkling" is used only to identify the base model this was built from.
+
+It contains material from four upstream projects:
+
+  Thinking Machines Lab - Inkling-2-Mini (original model weights)
+      https://huggingface.co/thinkingmachines/Inkling-2-Mini
+      Apache License, Version 2.0.
+
+  ISTA-DASLab - Inkling-2-Mini-GSQ-RCO-GGUF
+      https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
+      Apache License, Version 2.0.
+      GSQ scalar quantisation and RCO per-tensor type allocation. In every file
+      released here, 684 of the 704 tensors are theirs and are byte-identical to
+      the file they came from.
+
+  SC117 - Inkling-2-Mini-abliterated-FIT-GGUF
+      https://huggingface.co/SC117/Inkling-2-Mini-abliterated-FIT-GGUF
+      Apache License, Version 2.0.
+      The abliteration is theirs: a rank-1 orthogonal projection,
+      late_24_47_orth, k=1, s_nonloop=4.0, s_loop=2.5, applied to the attention
+      output projection of layers 4-23. The values written into the 20 replaced
+      tensors of each file are theirs.
+
+  ggml-org - Inkling-2-Mini-GGUF
+      https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF
+      No separate licence is declared for that repository. It is a quantised
+      conversion of thinkingmachines/Inkling-2-Mini, so the base model's Apache
+      License 2.0 governs it. The vision projector is NOT redistributed here; take
+      it from ggml-org if you need it.
+
+WHAT WAS CHANGED, per section 4(b) of the License
+-------------------------------------------------
+In each .gguf file: 20 of 704 tensors - blk.4 through blk.23, attn_output.weight -
+have been replaced with the abliterated values and stored at Q6_K or a
+higher-precision type. Every other tensor is byte-identical to the ISTA-DASLab
+file the build started from. The build scripts and documentation in the
+accompanying repository are original work by nier-miss.
+
+The file metadata records this too: general.name, general.finetune,
+general.description and the hotwire.* keys state what was changed and what it
+was changed from, so the notice travels with the weights even when they are
+copied elsewhere.
+
+Source file hashes, per-tensor measurements and the full method are in
+PROVENANCE.json, SHA256SUMS and README.md.

@@ -1,0 +1,146 @@
+{
+ "target": "rebuild-test.gguf",
+ "control_sha16": "ee7409ddb20414d4",
+ "patched": [
+  {
+   "layer": 4,
+   "type": "Q5_K",
+   "bytes": 4866048,
+   "old": "5cda0c95093bdf09",
+   "new": "8133433e9374a0e8"
+  },
+  {
+   "layer": 5,
+   "type": "Q8_0",
+   "bytes": 7520256,
+   "old": "1cdc0cec7e8552da",
+   "new": "db0a4dbd470736d6"
+  },
+  {
+   "layer": 6,
+   "type": "Q8_0",
+   "bytes": 7520256,
+   "old": "63bffbf767a48d33",
+   "new": "59d167b904edd6d5"
+  },
+  {
+   "layer": 7,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "134b42aba6bfa62b",
+   "new": "1a10eef4b376fef2"
+  },
+  {
+   "layer": 8,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "578f75544ff21fbe",
+   "new": "4fdd280f341d4231"
+  },
+  {
+   "layer": 9,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "23847e44c6e56799",
+   "new": "bf4de8f15bb6c4bd"
+  },
+  {
+   "layer": 10,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "1bf994f4b1dd93bd",
+   "new": "5d6262af060d7b78"
+  },
+  {
+   "layer": 11,
+   "type": "Q8_0",
+   "bytes": 7520256,
+   "old": "16171d7a7439bc82",
+   "new": "e00c7124077a7d54"
+  },
+  {
+   "layer": 12,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "7586369ef5db2f8e",
+   "new": "0c8c5c05b0e3a749"
+  },
+  {
+   "layer": 13,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "3d4c966f601f9708",
+   "new": "4728a351ebcd8d51"
+  },
+  {
+   "layer": 14,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "14c4bfb825df2c58",
+   "new": "32fcb99505f11331"
+  },
+  {
+   "layer": 15,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "7c25eaa86db6acca",
+   "new": "f7fc090b4a10c610"
+  },
+  {
+   "layer": 16,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "86fec75d4e501d08",
+   "new": "255d7c78fab94a06"
+  },
+  {
+   "layer": 17,
+   "type": "Q6_K",
+   "bytes": 5806080,
+   "old": "9d51d61144beff00",
+   "new": "a7ce99abc5ad8f2b"
+  },
+  {
+   "layer": 18,
+   "type": "Q5_K",
+   "bytes": 4866048,
+   "old": "9630c7db5681342e",
+   "new": "8dcb3373184cdfd5"
+  },
+  {
+   "layer": 19,
+   "type": "Q5_K",
+   "bytes": 4866048,
+   "old": "284981828de2e0ca",
+   "new": "dfbcbc5add9c47f1"
+  },
+  {
+   "layer": 20,
+   "type": "Q5_K",
+   "bytes": 4866048,
+   "old": "fe6bb371454f5bf9",
+   "new": "ff92771b0df2b365"
+  },
+  {
+   "layer": 21,
+   "type": "Q4_K",
+   "bytes": 3981312,
+   "old": "b053f47b00bf8860",
+   "new": "2f7a910f503573d5"
+  },
+  {
+   "layer": 22,
+   "type": "Q5_K",
+   "bytes": 4866048,
+   "old": "9ac156e79c52bf67",
+   "new": "d7ea5700335f324a"
+  },
+  {
+   "layer": 23,
+   "type": "Q5_K",
+   "bytes": 4866048,
+   "old": "90205a40969d4c0a",
+   "new": "c82847792b5a9b44"
+  }
+ ]
+}

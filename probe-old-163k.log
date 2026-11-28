@@ -1,0 +1,3 @@
+model backup-Hotwire-IQ3_S-inplace.gguf window 163840 target depth 122880
+loaded, vram 15768 MiB
+REQUEST FAILED after 304 s: ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None) | server alive: True

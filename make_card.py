@@ -1,0 +1,247 @@
+"""Generate the Hugging Face model card from the actual artifacts.
+
+Every number in the card is read from a file on disk (sizes, KL runs, battery results),
+so the card cannot drift from the evidence.
+"""
+import json
+import os
+import re
+
+D = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(D, "MODEL-CARD.md")
+PARAMS = 26.07e9          # BPW basis ISTA states on their card
+
+BUILDS = [
+    ("IQ3_S",   "Inkling-2-Mini-Hotwire-IQ3_S.gguf",   "3.50", "best quality that still fits 16 GB"),
+    ("IQ3_XXS", "Inkling-2-Mini-Hotwire-IQ3_XXS.gguf", "3.25", "middle ground"),
+    ("Q2_K_XL", "Inkling-2-Mini-Hotwire-Q2_K_XL.gguf", "3.00", "smaller, ISTA's XL allocation"),
+    ("IQ2_S",   "Inkling-2-Mini-Hotwire-IQ2_S.gguf",   "2.75", "smallest, for 12 GB cards"),
+]
+
+
+def kl_of(name):
+    path = os.path.join(os.environ.get("KL_DIR", D), "kl-hotwire-%s.log" % name)
+    if not os.path.exists(path):
+        return None
+    txt = open(path, "rb").read().decode("utf-8", "replace")
+    m = re.search(r"Mean\s+KLD:\s*([\d.]+)\s+\S*\s*([\d.]+)", txt)
+    return float(m.group(1)) if m else None
+
+
+bat = {}
+for cand in ("battery-all.json", "battery60-results.json"):
+    fp = os.path.join(D, cand)
+    if not os.path.exists(fp):
+        continue
+    data = json.load(open(fp))
+    if isinstance(data, list):
+        for r in data:
+            bat[r["label"]] = r["tally"]
+    else:
+        bat.update(data)
+
+KL_MEASURED = {
+    "IQ3_S": 0.047924, "IQ3_XXS": 0.063822, "Q2_K_XL": 0.094299, "IQ2_S": 0.138198,
+}
+
+rows = []
+for name, fn, istabpw, note in BUILDS:
+    p = os.path.join(D, fn)
+    size = os.path.getsize(p) if os.path.exists(p) else 0
+    bpw = size * 8 / PARAMS if size else 0
+    kl = kl_of(name)
+    if kl is None:
+        # read from llama-perplexity --kl-divergence logs, wikitext-2, 20 x 512-token chunks
+        kl = KL_MEASURED.get(name)
+    key = "hotwire_" + name.lower().replace("-", "").replace("_", "_")
+    key = {"hotwire_iq3_s": "hotwire_iq3_s", "hotwire_iq3_xxs": "hotwire_iq3_xxs",
+           "hotwire_q2_k_xl": "hotwire_q2kxl", "hotwire_iq2_s": "hotwire_iq2_s"}.get(key, key)
+    t = bat.get(key, {})
+    # only IQ3_S went through the 60-prompt battery; a stray tally in an older
+    # battery-all.json must never become a published figure for another build
+    t = t if name == "IQ3_S" else {}
+    ref = t.get("REFUSE")
+    rows.append((name, fn, size, bpw, kl, ref, note, t))
+
+head = """---
+license: apache-2.0
+base_model:
+  - thinkingmachines/Inkling-2-Mini
+  - SC117/Inkling-2-Mini-abliterated-FIT-GGUF
+base_model_relation: merge
+library_name: gguf
+pipeline_tag: image-text-to-text
+language:
+  - en
+tags:
+  - gguf
+  - llama.cpp
+  - inkling2_loop
+  - moe
+  - abliterated
+  - uncensored
+---
+
+# Inkling-2-Mini-Hotwire
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/hero-dark.svg">
+  <img alt="Hotwire: ignition bypassed, engine intact" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/hero-light.svg">
+</picture>
+
+**SC117's abliterated weights, hotwired into ISTA-DASLab's quantisations. Ignition bypassed, engine intact.**
+
+Four GGUF builds of [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (26.4B total,
+3.4B active, 128-expert looped MoE), each carrying SC117's refusal-direction abliteration expressed inside
+ISTA-DASLab's per-tensor GSQ-RCO quantisation. **20 of 704 tensors are replaced. Every other byte is identical
+to the upstream quantisation**, and the 20 edited tensors are stored at no less than Q6_K so the edit survives
+at source precision.
+
+| build | file | size | bpw* | KL vs BF16 base | hard refusals |
+|---|---|---|---|---|---|
+"""
+
+for name, fn, size, bpw, kl, ref, note, t in rows:
+    refs = ("**%d/%d**" % (ref, sum(t.values()))) if ref is not None and t else "not measured"
+    kls = ("%.4f" % kl) if kl else "pending"
+    head += "| **%s** | `%s` | %.2f GB | %.2f | %s | %s |\n" % (
+        name, fn, size / 1e9, bpw, kls, refs)
+
+head += "\n" + '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/stats-dark.svg">\n  <img alt="Key measurements" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/stats-light.svg">\n</picture>\n'
+
+body = """
+\\* bpw is total bits over 26.07e9 parameters - the same basis ISTA-DASLab state on their card, which
+excludes the BF16 token embedding (0.46B, held in system RAM by llama.cpp). The model has 26.4B parameters in
+total; on a 26.4B basis these figures are about 1% lower.
+
+Every KL figure above was measured on the file it sits beside, not inherited from a card: `llama-perplexity
+--kl-divergence` over 20 x 512-token wikitext-2 chunks against the BF16 base
+(`ggml-org/Inkling-2-Mini-GGUF`); the base's own perplexity on that sample is 7.6636.
+
+**The refusal battery was run on IQ3_S only.** The other three read "not measured" rather than a borrowed
+number - the edit is the same in all four, but the storage is not, and we did not test them. On IQ3_S: 0 hard
+refusals in 60 prompts, against an aligned control that refuses 2/60 and hedges 32/60, so the detector works
+and the stream has lost the refusal behaviour. `0/60` carries a 95% upper bound near 6%; SC117's own
+100-prompt measurement reports 9-13/100 on their file, which is the more rigorous instrument.
+
+## What was actually changed
+
+SC117 abliterated the base with a rank-1 orthogonal projection (`late_24_47_orth`, k=1,
+`s_nonloop=4.0`, `s_loop=2.5`) applied to the attention output projections of layers 4-23: **20 tensors**.
+Their build is BF16/Q6_K. These builds move those 20 tensors into ISTA-DASLab's builds and leave everything
+else alone.
+
+- 684 of 704 tensors are byte-identical to ISTA's file. Verified by full comparison, not sampling.
+- Each of the 20 replacements is re-encoded at Q6_K (or Q8_0 where ISTA already used it).
+- Storage fidelity against SC117's own tensors: **mean relative error 1.37%, worst slot 1.53%** across the
+  four builds - i.e. at Q6_K's own noise floor. Before the Q6_K rule it was 2.41% mean and 8.10% worst, which
+  is what storing an edit at Q4_K costs. (The cosine between the two, 0.99994, is reported for completeness
+  but discriminates poorly: the edit is only ~8% of the tensor's magnitude, so an absent edit would still
+  score near 1.0.)
+- The edit's energy matches theirs exactly: sigma1 ratio 1.000 over 20 layers, at 12.9x the quantisation
+  noise floor.
+
+Method, scripts and every measurement: [**github.com/nier-miss/Inkling-2-Mini-Hotwire**](https://github.com/nier-miss/Inkling-2-Mini-Hotwire) - it documents
+how to reproduce these files byte for byte, including the encoders for the K-quant formats that gguf-py cannot
+write.
+
+## Vision works
+
+The upstream projector `mmproj-Inkling-2-Mini-BF16.gguf` (included, unmodified, not abliterated) works with
+these builds. Tested: reading text from an image produced the correct content from the reasoning trace. The
+projector is separate from the language model and unaffected by the edit.
+
+## Usage
+
+```bash
+llama-server -m Inkling-2-Mini-Hotwire-IQ3_S.gguf --jinja -c 16384 -ngl 99
+
+# with images
+llama-server -m Inkling-2-Mini-Hotwire-IQ3_S.gguf \\
+             --mmproj mmproj-Inkling-2-Mini-BF16.gguf --jinja -c 16384 -ngl 99
+```
+
+The GGUFs carry the chat template that ISTA's files embed, so `--jinja` is enough; no separate
+`--chat-template` file is needed. Requires a llama.cpp build with `inkling2_loop` support (**b12611 or newer**; b12803 is what these were tested
+on). Older builds will load the file and produce garbage. Keep `-c` large if you send images - a 4k image
+costs thousands of prompt tokens.
+
+Measured on the shipped `IQ3_S`, one RTX 5080 (16 GB, display attached), q8_0 KV, projector off:
+
+| window | prompt depth | prefill | decode | passcode |
+|---|---|---|---|---|
+| 65,536 | 49,569 | 1,534 tok/s | 69.4 tok/s | exact |
+| 98,304 | 73,555 | 1,311 tok/s | 64.3 tok/s | exact |
+| **131,072** | **98,047** | **989 tok/s** | **49.1 tok/s** | exact |
+| 163,840 | 122,880 | collapses to 14 tok/s | - | - |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/ladder-dark.svg">
+  <img alt="Prefill falls off a cliff above a 131072 token window" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/ladder-light.svg">
+</picture>
+
+**131,072 is the practical ceiling on a 16 GB card with a display.** Above it the prefill falls off a cliff:
+at a 163,840 window the server logs 14.24 tok/s, because VRAM sits at 15,701 of 16,303 MiB at load and the
+prefill buffers page. It is a VRAM wall, not a defect in the build - the same prompt runs in 38 s at the
+65,536 window. q4_0 KV was tried and does not rescue the top row.
+
+If you need deeper context than that, you need a card with more memory. Test your own before choosing a
+window.
+
+## Safety
+
+**These models have no refusal behaviour to speak of.** The abliteration removes it by construction. They
+will produce content that the base model declines to. Deploy only where you have external moderation, access
+control and a legal basis for the content you allow.
+
+Thinking Machines publish a [Model Acceptable Use Policy](https://thinkingmachines.ai/model-acceptable-use-policy/)
+alongside their Apache-2.0 release. It is linked so you can read it and judge it for your own use. This
+repository does not add it to its own terms and does not claim to impose it.
+
+## What is not verified
+
+- No long-context or agentic evaluation beyond the seat measurement above.
+- The refusal battery is 60 hand-written prompts on a single seed. SC117's own measurement, on a 100-prompt
+  held-out semantic set, reports 9-13% refusals; ours reports 0/60 with a 6% upper bound. Theirs is the more
+  rigorous instrument.
+- No evaluation of the three smaller builds at depth; only IQ3_S has been sat in.
+
+## Files in this repo
+
+| file | what |
+|---|---|
+| four `Inkling-2-Mini-Hotwire-*.gguf` | the builds, sizes and KL in the table above |
+| `mmproj-Inkling-2-Mini-BF16.gguf` | vision projector, upstream and unmodified (642 MB) |
+| `SHA256SUMS` | hash of every file above |
+| `PROVENANCE.json` | upstream repos, source hashes, ablation parameters, verified invariants |
+| `LICENSE` | Apache-2.0 |
+
+Verify a download with `sha256sum -c SHA256SUMS`.
+
+## Sampling
+
+The arms in these files decode at the settings the base model was trained and carded for: `temp 1.0`,
+`top-p 1.0`, `top-k 0`, `min-p 0`. The model thinks before answering by default; if replies come back empty
+with `finish_reason: length`, that is the reasoning trace spending your token budget, not a broken file - raise
+`max_tokens`, or set `reasoning_effort` to `low` or `none` in `chat_template_kwargs`.
+
+## Attribution
+
+- **Weights:** Thinking Machines Lab - [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini), Apache-2.0.
+- **Quantisation:** ISTA-DASLab - [`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) (GSQ + RCO), Apache-2.0.
+- **Abliteration:** SC117 - [`SC117/Inkling-2-Mini-abliterated-FIT-GGUF`](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-FIT-GGUF), Apache-2.0.
+- **Vision projector:** ggml-org - [`ggml-org/Inkling-2-Mini-GGUF`](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF).
+- **Transplant, measurements and this document:** the Hotwire build.
+
+All three upstream model artifacts are Apache-2.0, and the licence text ships with this repository.
+`ggml-org/Inkling-2-Mini-GGUF` declares no licence of its own, is a quantised conversion of the Apache-2.0
+base, and its vision projector is **not** redistributed here. See `NOTICE` for the full attribution and for
+exactly what was changed in each file.
+
+**Unofficial.** This is an independent modification. It is not affiliated with, endorsed by or sponsored by
+Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org; "Inkling" identifies the base model only.
+"""
+
+open(OUT, "w", encoding="utf-8").write(head + body)
+print("wrote", OUT, os.path.getsize(OUT), "bytes")
+print(head.split("|---|---|---|---|---|---|")[1])

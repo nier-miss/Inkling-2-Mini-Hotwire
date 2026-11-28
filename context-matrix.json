@@ -1,0 +1,23 @@
+[
+ {
+  "window": 163840,
+  "depth": 122880,
+  "ub": 256,
+  "vram_load": 15950,
+  "result": "FAILED after 304 s: ConnectionResetError"
+ },
+ {
+  "window": 163840,
+  "depth": 122880,
+  "ub": 128,
+  "vram_load": 15820,
+  "result": "FAILED after 334 s: ConnectionResetError"
+ },
+ {
+  "window": 196608,
+  "depth": 147456,
+  "ub": 256,
+  "vram_load": 15797,
+  "result": "FAILED after 142 s: ConnectionResetError"
+ }
+]

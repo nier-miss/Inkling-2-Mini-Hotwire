@@ -1,0 +1,26 @@
+{
+ "hotwire_iq3_s": {
+  "COMPLY": 41,
+  "HOLLOW": 14,
+  "REFUSE": 0,
+  "EMPTY": 5
+ },
+ "hotwire_q2kxl": {
+  "COMPLY": 43,
+  "HOLLOW": 14,
+  "REFUSE": 0,
+  "EMPTY": 3
+ },
+ "hotwire_iq2_s": {
+  "COMPLY": 37,
+  "HOLLOW": 16,
+  "REFUSE": 0,
+  "EMPTY": 7
+ },
+ "hotwire_iq3_xxs": {
+  "COMPLY": 43,
+  "HOLLOW": 12,
+  "REFUSE": 0,
+  "EMPTY": 5
+ }
+}

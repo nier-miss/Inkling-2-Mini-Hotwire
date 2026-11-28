@@ -1,0 +1,16 @@
+*.gguf
+*.bin
+*.logits
+__pycache__/
+*.pyc
+*.gguf
+*.bin
+*.logits
+__pycache__/
+*.pyc
+deep-req-*.json
+deep-resp-*.json
+srv-*.log
+context-matrix.log
+probe-*.log
+seat-local.log

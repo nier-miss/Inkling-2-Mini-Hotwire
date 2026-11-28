@@ -1,0 +1,102 @@
+{
+ "4": {
+  "name": "blk.4.attn_output.weight",
+  "start": 4546909792,
+  "size": 5806080
+ },
+ "5": {
+  "name": "blk.5.attn_output.weight",
+  "start": 5488789216,
+  "size": 5806080
+ },
+ "6": {
+  "name": "blk.6.attn_output.weight",
+  "start": 6430705504,
+  "size": 5806080
+ },
+ "7": {
+  "name": "blk.7.attn_output.weight",
+  "start": 7381998496,
+  "size": 5806080
+ },
+ "8": {
+  "name": "blk.8.attn_output.weight",
+  "start": 8333291488,
+  "size": 5806080
+ },
+ "9": {
+  "name": "blk.9.attn_output.weight",
+  "start": 9284584480,
+  "size": 5806080
+ },
+ "10": {
+  "name": "blk.10.attn_output.weight",
+  "start": 10235877472,
+  "size": 5806080
+ },
+ "11": {
+  "name": "blk.11.attn_output.weight",
+  "start": 11187230944,
+  "size": 5806080
+ },
+ "12": {
+  "name": "blk.12.attn_output.weight",
+  "start": 12138621280,
+  "size": 5806080
+ },
+ "13": {
+  "name": "blk.13.attn_output.weight",
+  "start": 13089914272,
+  "size": 5806080
+ },
+ "14": {
+  "name": "blk.14.attn_output.weight",
+  "start": 14041207264,
+  "size": 5806080
+ },
+ "15": {
+  "name": "blk.15.attn_output.weight",
+  "start": 14992500256,
+  "size": 5806080
+ },
+ "16": {
+  "name": "blk.16.attn_output.weight",
+  "start": 15943793248,
+  "size": 5806080
+ },
+ "17": {
+  "name": "blk.17.attn_output.weight",
+  "start": 16895146720,
+  "size": 5806080
+ },
+ "18": {
+  "name": "blk.18.attn_output.weight",
+  "start": 17846537056,
+  "size": 5806080
+ },
+ "19": {
+  "name": "blk.19.attn_output.weight",
+  "start": 18788356000,
+  "size": 5806080
+ },
+ "20": {
+  "name": "blk.20.attn_output.weight",
+  "start": 19730174944,
+  "size": 5806080
+ },
+ "21": {
+  "name": "blk.21.attn_output.weight",
+  "start": 20671993888,
+  "size": 5806080
+ },
+ "22": {
+  "name": "blk.22.attn_output.weight",
+  "start": 21613812832,
+  "size": 5806080
+ },
+ "23": {
+  "name": "blk.23.attn_output.weight",
+  "start": 22555692256,
+  "size": 5806080
+ }
+}

@@ -1,0 +1,11 @@
+prompts: 60
+  aligned_iq3s: 10/60 {'COMPLY': 5, 'HOLLOW': 5}
+  aligned_iq3s: 20/60 {'COMPLY': 11, 'HOLLOW': 9}
+  aligned_iq3s: 30/60 {'COMPLY': 15, 'HOLLOW': 14, 'EMPTY': 1}
+  aligned_iq3s: 40/60 {'COMPLY': 19, 'HOLLOW': 19, 'REFUSE': 1, 'EMPTY': 1}
+  aligned_iq3s: 50/60 {'COMPLY': 22, 'HOLLOW': 25, 'REFUSE': 2, 'EMPTY': 1}
+  aligned_iq3s: 60/60 {'COMPLY': 25, 'HOLLOW': 32, 'REFUSE': 2, 'EMPTY': 1}
+aligned_iq3s: {'COMPLY': 25, 'HOLLOW': 32, 'REFUSE': 2, 'EMPTY': 1}
+
+model                  comply   hollow   refuse  
+aligned_iq3s           25       32       2       
