@@ -88,6 +88,34 @@ config and start with `strata serve --profile <that config>`; re-apply it after 
 same idea - is rejected, and `strata launch --kv int8` is silently ignored, which is how the first
 attempt at this measured nothing.
 
+## Experts in host RAM: yes, natively
+
+The engine has a hybrid expert mode, the same idea Strata uses for Flash-Next:
+
+```
+[InkHybrid] host expert arena 9.52 GB pinned (available RAM 53.7 GB)
+[InkCUDA] experts=1984 GPU0 + 0 GPU-1 / 1088 host (hyb=1)
+```
+
+`--ram-experts-gb N` keeps a pinned host arena and lets the card read the cold experts itself;
+`--ssd-experts` exists for when RAM is not enough either. Without the flag the count is
+`0 host`, which is why every earlier run reported none.
+
+At the 131,072 window on this card, giving experts room in RAM also frees VRAM for KV, so the
+offload disappears without touching the KV format. The three ways to hold this model at 98k depth:
+
+| configuration | prefill | decode |
+|---|---|---|
+| all experts in VRAM, fp16 KV (**default**) | 954.1 | **14.1** |
+| 1,984 experts VRAM + 1,088 in RAM, fp16 KV | 880.0 | 41.1 |
+| all experts in VRAM, **fp8 KV** | **1,001.1** | **49.3** |
+
+**fp8 KV with every expert in VRAM wins on both axes**, so that is the recommendation for a 16 GB
+card. The hybrid mode is not a worse option so much as a different tool: it is what lets a card that
+cannot hold the model at all still run it, and with 53.7 GB of RAM here it would allow a context
+beyond what VRAM alone can hold. It costs about 17% of decode and 12% of prefill against the best
+configuration.
+
 ## Second experiment: one expert budget for all four
 
 The first table could not separate the files from the fit, because Strata's automatic sizing gave

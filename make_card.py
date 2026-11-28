@@ -160,6 +160,11 @@ fp8 halves the KV, the offload disappears, and the numbers become:
 llama.cpp is still the faster engine at shallow and mid depths; at the deepest prompt the two are
 level. The cliff was a configuration default, not an engine limit.
 
+There is also a native hybrid mode, `--ram-experts-gb`, that keeps experts in pinned host RAM
+(`experts=1984 GPU0 / 1088 host`). It works, and on a 16 GB card it beats the default by freeing
+VRAM for the KV - 41.1 tok/s at 98k against the default's 14.1 - but `--kv fp8` with every expert
+in VRAM is better still at 49.3. Use hybrid when the model will not fit any other way.
+
 Read those four rows as *each build as Strata would run it*, not as a comparison between files:
 its automatic sizing gave each one a different expert budget (8.96 / 8.20 / 7.46 / 6.70 GB).
 
