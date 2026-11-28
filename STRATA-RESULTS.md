@@ -77,6 +77,13 @@ So the earlier reading was wrong, and the correction matters: the cliff is **Str
 format on a 16 GB card, not a limit of the engine**. At shallow and mid depths llama.cpp is still
 the faster engine (13-18% on prefill, 9-16% on decode); at the deepest prompt they tie.
 
+**Making fp8 stick.** `--kv fp8` lives in the model's run config
+(`AppData/Local/Strata/install/strata-inkling-2-mini-custom-...json`), and that file is Strata's to
+rewrite: loading the model through the app or through `strata launch` re-fits it and writes fp16
+back. `strata launch --kv fp8` does not help either - the flag is accepted and then ignored, which
+is how the first attempt at this measured nothing. The working recipe is to write the flag into the
+config and start with `strata serve --profile <that config>`; re-apply it after any app launch.
+
 `--kv` accepts only `auto, fp8, fp16, k8v8, k8v4` on this engine. `int8` - llama.cpp's name for the
 same idea - is rejected, and `strata launch --kv int8` is silently ignored, which is how the first
 attempt at this measured nothing.
