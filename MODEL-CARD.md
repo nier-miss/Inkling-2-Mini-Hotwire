@@ -84,10 +84,23 @@ in VRAM and decode decays from 50 tok/s at 73k to **14** at 98k, where llama.cpp
 long context on a 16 GB card, llama.cpp is the better engine; Strata's advantage is short-context
 decode and shared serving.**
 
-Read those four rows with the caveat attached: Strata's automatic fit gave each build a different
-expert budget (8.96 / 8.20 / 7.46 / 6.70 GB), so the table measures the fit as much as the files,
-and it is why the smaller builds decode slower rather than faster. Full numbers, method and
-caveats: `STRATA-RESULTS.md`.
+Read those four rows as *each build as Strata would run it*, not as a comparison between files:
+its automatic sizing gave each one a different expert budget (8.96 / 8.20 / 7.46 / 6.70 GB).
+
+**Hold the budget equal and the ordering inverts.** All four at `--vram-experts-gb 8.96`, same
+window, same prompts:
+
+| build | 4k prefill / decode | 24.5k prefill / decode |
+|---|---|---|
+| IQ3_S   | 1,550.8 / 72.9 | 1,378.2 / 63.5 |
+| IQ3_XXS | 1,565.6 / 72.8 | 1,372.3 / 63.4 |
+| Q2_K_XL | 1,638.2 / 73.4 | 1,446.4 / 64.0 |
+| **IQ2_S** | **1,695.6** / **74.3** | **1,483.1** / **64.9** |
+
+Decode is flat within 2.1% across a build 21% smaller; prefill *improves* 9.3% as the file shrinks,
+because prompt reading is bytes moved per routed expert. So the smaller builds were never slower -
+the cache Strata sized them was. **Choose IQ3_S over IQ2_S for its KL (0.0479 against 0.1382), not
+for speed.** Full method and caveats: `STRATA-RESULTS.md`.
 
 ## What was actually changed
 

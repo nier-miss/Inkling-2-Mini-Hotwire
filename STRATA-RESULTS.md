@@ -66,14 +66,51 @@ than the decode itself.
 strength is elsewhere: it holds the model as a shared serving pool, and its short-context decode
 is genuinely faster.
 
+
+## Second experiment: one expert budget for all four
+
+The first table could not separate the files from the fit, because Strata's automatic sizing gave
+each build a different amount of VRAM for experts (8.96 / 8.20 / 7.46 / 6.70 GB). This run holds
+`--vram-experts-gb` at **8.96 GB for every build**, same 32k window, same prompts.
+
+Every build was started the same way: `strata launch` once to generate the config, then the budget
+written into that config and the server started from it with `strata serve`. (`launch --set
+vram_experts_gb=...` is accepted but has no effect - the fit overwrites it. Mixing one build started
+by `launch` with another by `serve` would have compared the start paths instead of the files.)
+
+| build | budget | 4k prefill / decode | 24.5k prefill / decode |
+|---|---|---|---|
+| IQ3_S   | 8.96 GB | 1,550.8 / 72.9 | 1,378.2 / 63.5 |
+| IQ3_XXS | 8.96 GB | 1,565.6 / 72.8 | 1,372.3 / 63.4 |
+| Q2_K_XL | 8.96 GB | 1,638.2 / 73.4 | 1,446.4 / 64.0 |
+| IQ2_S   | 8.96 GB | **1,695.6** / **74.3** | **1,483.1** / **64.9** |
+
+**The ordering inverts.** With the budget equal:
+
+- **Decode is flat**: 72.8 to 74.3 tok/s, a 2.1% spread across a build that is 21% smaller. The
+  smaller quant is *not* slower to decode once it is given the same expert cache.
+- **Prefill improves as the file shrinks**: 1,550.8 to 1,695.6, a 9.3% gain from IQ3_S to IQ2_S.
+  Fewer bits per expert means fewer bytes moved per routed expert, and prompt reading is exactly
+  that arithmetic.
+
+So the first table's story - smaller builds decode slower - was **the fit, not the files**. Strata
+sized the expert budget down as the file got smaller, and the smaller cache cost more than the
+smaller file saved.
+
+**A start-path effect worth knowing.** These figures sit about 5% below the first table for the same
+build and the same budget (IQ3_S 77.9 -> 72.9 decode). The difference is `launch` against `serve`:
+the launcher applies something the plain serve path does not, most likely the Windows QoS
+unthrottle helper. Compare runs within one table, never across the two.
+
+**What this means for choosing a file.** In Strata at a fixed budget, smaller costs you nothing in
+decode and buys you prompt speed. The reason to pick IQ3_S over IQ2_S is therefore the quality
+figure - KL 0.0479 against 0.1382 - not throughput.
+
 ## Caveats a reader should weigh
 
-- **The expert budget is not held constant.** Strata's automatic fit gave each build a different
-  amount of VRAM for experts (8.96 / 8.20 / 7.46 / 6.70 GB), so the four-build table above
-  measures the fit as much as it measures the files. That is very likely why the smaller builds
-  decode *slower*: fewer resident experts means more reads from system RAM, which costs more than
-  the smaller file saves. Comparing the four fairly would need the same expert budget forced on
-  every run, and that has not been done.
+- **The expert budget was not held constant in the first table**, and the second experiment below
+  shows it changed the answer. Read the first table as "each build as Strata would run it", not as
+  a comparison between files.
 - One run per cell, no repetitions, no seed spread. Differences under about 5% are noise here.
 - `--draft off`: speculative decoding was off on both engines, so these are raw decode figures.
 - Their release notes claim "IQ3_S reads prompts about 2x faster" moving 0.1.70 to 0.1.71 on their
