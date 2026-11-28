@@ -58,6 +58,37 @@ refusals in 60 prompts, against an aligned control that refuses 2/60 and hedges 
 and the stream has lost the refusal behaviour. `0/60` carries a 95% upper bound near 6%; SC117's own
 100-prompt measurement reports 9-13/100 on their file, which is the more rigorous instrument.
 
+## Runs in Strata, no conversion needed
+
+Strata 0.2.23 (Inkling engine 0.1.71) recognises these files as a custom build of Inkling-2-Mini
+and runs them as-is - no repacking, no re-quantising:
+
+```
+$ strata models import --plan Inkling-2-Mini-Hotwire-IQ3_S.gguf
+These files are your own build of Inkling-2-Mini: Strata runs them with the settings of SQ-10
+```
+
+Measured on one RTX 5080 (16 GB, display attached) at Strata's 32k setting, same prompts as the
+llama.cpp cells above, every cell returning the planted passcode:
+
+| build | 4k prompt: prefill / decode | 24.5k prompt: prefill / decode |
+|---|---|---|
+| **IQ3_S**   | 1,652.2 / 77.9 | 1,469.4 / 67.6 |
+| **IQ3_XXS** | 1,672.7 / 78.4 | 1,481.5 / 68.0 |
+| **Q2_K_XL** | 1,660.1 / 66.7 | 1,473.7 / 62.3 |
+| **IQ2_S**   | 1,674.0 / 63.6 | 1,480.5 / 61.4 |
+
+Against llama.cpp at the same 32,768 window, Strata reads prompts about 13% slower and decodes
+about 11% faster. At a 131,072 window the picture changes: Strata keeps only 8.96 GB of experts
+in VRAM and decode decays from 50 tok/s at 73k to **14** at 98k, where llama.cpp holds 49. **For
+long context on a 16 GB card, llama.cpp is the better engine; Strata's advantage is short-context
+decode and shared serving.**
+
+Read those four rows with the caveat attached: Strata's automatic fit gave each build a different
+expert budget (8.96 / 8.20 / 7.46 / 6.70 GB), so the table measures the fit as much as the files,
+and it is why the smaller builds decode slower rather than faster. Full numbers, method and
+caveats: `STRATA-RESULTS.md`.
+
 ## What was actually changed
 
 SC117 abliterated the base with a rank-1 orthogonal projection (`late_24_47_orth`, k=1,

@@ -1,0 +1,50 @@
+[
+ {
+  "quant": "IQ3_XXS",
+  "target": 4096,
+  "prompt_tokens": 4090,
+  "prefill": 1672.7,
+  "decode": 78.4,
+  "needle": true
+ },
+ {
+  "quant": "IQ3_XXS",
+  "target": 24576,
+  "prompt_tokens": 24528,
+  "prefill": 1481.5,
+  "decode": 68.0,
+  "needle": true
+ },
+ {
+  "quant": "Q2_K_XL",
+  "target": 4096,
+  "prompt_tokens": 4090,
+  "prefill": 1660.1,
+  "decode": 66.7,
+  "needle": true
+ },
+ {
+  "quant": "Q2_K_XL",
+  "target": 24576,
+  "prompt_tokens": 24528,
+  "prefill": 1473.7,
+  "decode": 62.3,
+  "needle": true
+ },
+ {
+  "quant": "IQ2_S",
+  "target": 4096,
+  "prompt_tokens": 4090,
+  "prefill": 1674.0,
+  "decode": 63.6,
+  "needle": true
+ },
+ {
+  "quant": "IQ2_S",
+  "target": 24576,
+  "prompt_tokens": 24528,
+  "prefill": 1480.5,
+  "decode": 61.4,
+  "needle": true
+ }
+]

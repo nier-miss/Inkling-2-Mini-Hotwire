@@ -1,0 +1,16 @@
+[
+ {
+  "target": 4096,
+  "prompt_tokens": 4090,
+  "prefill": 1879.2,
+  "decode": 68.1,
+  "needle": true
+ },
+ {
+  "target": 24576,
+  "prompt_tokens": 24528,
+  "prefill": 1616.4,
+  "decode": 63.4,
+  "needle": true
+ }
+]

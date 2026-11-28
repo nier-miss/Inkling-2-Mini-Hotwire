@@ -14,3 +14,7 @@ srv-*.log
 context-matrix.log
 probe-*.log
 seat-local.log
+strata-*.log
+llama-*.log
+srv-*.log
+ladder*.json

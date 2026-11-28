@@ -412,6 +412,12 @@ throughput falls off a cliff. It is a VRAM-budget wall, not a bug, and it is the
 survive it; q4_0 KV was tried at 163,840 and decayed 470 -> 215 tok/s by 15% depth, which is better than q8
 but still does not reach the target.
 
+**A second engine was tested.** Strata 0.2.23 (Inkling engine 0.1.71) loads these files natively
+and is compared against llama.cpp at the same window in `STRATA-RESULTS.md`. Short version: at
+32k Strata decodes ~11% faster and reads prompts ~13% slower; at a 131k window its decode collapses
+past ~73k on a 16 GB card (14 tok/s at 98k against llama.cpp's 49), so llama.cpp stays the better
+long-context engine here.
+
 **A caveat on earlier numbers.** A table in an earlier version of this document listed 196,608 and 212,992
 windows at 1,072-1,133 tok/s. Those were measured on a second machine with a different display setup, before
 the Q6_K rebuild, and have not been reproduced on demand. They are removed rather than left to mislead.
@@ -730,6 +736,7 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `make_card.py` | generates MODEL-CARD.md from the artifacts on disk |
 | `test_blocks_shapes.py` | encoder regression on all-positive, all-negative, constant and tiny blocks |
 | `verify_fix_nochange.py` | proves an encoder change cannot alter the published bytes |
+| `STRATA-RESULTS.md` | the same four builds measured in Strata 0.2.23 / inkling 0.1.71, with caveats |
 | `NOTICE` | attribution for all four upstreams, plus the statement of what was changed |
 | `MODEL-CARD.md` | the Hugging Face card, generated |
 | `PROVENANCE.json` | upstream repos, hashes, ablation parameters, verified invariants |
