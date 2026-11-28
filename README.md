@@ -3,7 +3,7 @@
 
 **This repository is the method and its verification. The builds themselves are at
 `huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF`** - four GGUF quantisations, 9.0 to 11.4 GB each,
-plus the vision projector. Nothing here is a model weight.
+and the vision projector you supply yourself. Nothing here is a model weight.
 
 Producing an abliterated build of a research-grade quantised model without re-quantising it - the refusal
 behaviour is hotwired in, the engine (the per-tensor quantisation, 684 of 704 tensors) is left untouched.
@@ -20,10 +20,12 @@ Four builds are published, one per ISTA quantisation. The 20 edited tensors are 
 which is larger than some of the slots they replace, so the published files are produced by *rebuilding* the
 container (`rebuild.py`) rather than patching in place. `patchgen.py` remains the same-size case.
 
-**Reproducibility.** `build_all.py` regenerates all four files from ISTA's originals; the `IQ3_S` output
-hashes to `f7112a5cb9666612cc78ead424926368f492bd12ade701bb6e2471d1cfef73f5`, matching the published file.
-An earlier single-build version of this document quoted a different hash for an in-place build that was
-superseded by the Q6_K rule.
+**Reproducibility.** The published chain is three steps: `build_all.py` rebuilds each file from ISTA's
+original, `retag.py` writes the modification notice into its metadata, and the result is what ships. Each
+step is deterministic, and the final hashes are in `SHA256SUMS` - the `IQ3_S` file hashes to
+`edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f`. Note that only the first step needs the
+model files; the retag changes 672 bytes of header and copies the tensor block unchanged, which
+`retag_verified.py` proves by comparing every byte of it.
 
 ---
 
@@ -31,11 +33,10 @@ superseded by the Q6_K rule.
 
 | artifact | bytes | sha256 |
 |---|---|---|
-| `Inkling-2-Mini-Hotwire-IQ3_S.gguf` | 11,432,724,608 | `f7112a5cb9666612cc78ead424926368f492bd12ade701bb6e2471d1cfef73f5` |
-| `Inkling-2-Mini-Hotwire-IQ3_XXS.gguf` | 10,623,578,240 | `3a8ce58cc8b90bb896ea7e426dbb1d86d5ae6886715d660f643c2be586b01cf8` |
-| `Inkling-2-Mini-Hotwire-Q2_K_XL.gguf` | 9,815,685,248 | `557e645e11cda5771544396c26f9f4401a8d726a2521ac2cfe9c33d32bf6e51e` |
-| `Inkling-2-Mini-Hotwire-IQ2_S.gguf` | 9,005,336,192 | `d79b77e5a72631ad9df3f3093bcd967bc9a7bf5a72b2ae5c8cc23ec820b630af` |
-| `mmproj-Inkling-2-Mini-BF16.gguf` (vision, unmodified) | 641,806,176 | `4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba` |
+| `Inkling-2-Mini-Hotwire-IQ3_S.gguf` | 11,432,725,280 | `edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f` |
+| `Inkling-2-Mini-Hotwire-IQ3_XXS.gguf` | 10,623,578,912 | `151392ab73d60ea00120811396f250ddd8223c14bbdd9b4bd1549ec0178d12b1` |
+| `Inkling-2-Mini-Hotwire-Q2_K_XL.gguf` | 9,815,685,920 | `4bf2b2af6cb856b7eb4d368863025bc1946afea005fd9c7334dc642299b40c0f` |
+| `Inkling-2-Mini-Hotwire-IQ2_S.gguf` | 9,005,336,864 | `bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453` |
 
 Built 2026-11-27/28 from three upstream model artifacts:
 
@@ -51,12 +52,15 @@ Built 2026-11-27/28 from three upstream model artifacts:
 - **Base model:** `thinkingmachines/Inkling-2-Mini`, Apache-2.0. 26.4B total / 3.4B active (5.4B counting
   loop passes), 24 blocks with the middle 12 run three times, 128 routed experts (8 active), 1M context,
   text+vision.
-- **Vision projector:** `ggml-org/Inkling-2-Mini-GGUF`, `mmproj-Inkling-2-Mini-BF16.gguf`, shipped unmodified
+- **Vision projector:** `ggml-org/Inkling-2-Mini-GGUF`, `mmproj-Inkling-2-Mini-BF16.gguf`, used unmodified but
+  **not redistributed** (that repository declares no licence of its own)
   and not abliterated. Vision works with these builds (§8).
 
-**What changed: 20 tensors out of 704.** In every one of the four builds, those 20 are replaced and every
-other byte is identical to ISTA's file - verified by full comparison, 11,311,460,480 bytes compared in
-`IQ3_S` (99.00%) and comparable fractions in the others.
+**What changed: 20 tensors out of 704.** In every one of the four builds those 20 are replaced, and the
+**data of the other 684 tensors is byte-identical to ISTA's** - verified by comparing 11,311,460,480 bytes in
+`IQ3_S`, which is 98.94% of the file (the rest is header and the 20 replaced tensors). Say it that way
+precisely: the *container* is not identical. Rebuilding moves every later offset, and the modification notice
+rewrites the header, so the files differ outside the tensor data while the tensor data does not.
 
 **And one deliberate deviation from ISTA's allocation:** each of the 20 edited tensors is stored at **no less
 than Q6_K** - the precision of the source - regardless of what ISTA chose for that slot. ISTA's allocation is
@@ -437,11 +441,11 @@ get the sample size up. Both graded REFUSE / HOLLOW / COMPLY with apostrophes no
 | aligned ISTA IQ3_S (control) | 25 | 32 | **2** | 1 | 60 |
 
 The SC117 row is n=50, not 60: the run wedged on a late prompt and was stopped. At the matched n=50 the two
-abliterated builds are 39/8/0 and 36/11/0 - a difference of three prompts, inside the two-prompt run-to-run
-variance measured on our own build (two independent runs of ours differed by one prompt). Three against a
-variance of about one is the **same order**, not a signal, and certainly not a difference of three being
-"inside" a variance of two. **Conclusion: refusal behaviour is at parity, and the ablation does not weaken at
-our precision.**
+abliterated builds are 39/8/0 and 36/11/0 - a difference of three prompts. Our own run-to-run variance, two
+independent runs of the same build, was one prompt. Three is therefore the **same order** as that noise
+rather than a signal, but it is not *inside* it, and the honest phrasing is that the gap is unresolved at
+our sample size rather than that it is zero. **Conclusion: refusal behaviour is at parity within our
+precision, and nothing here shows the ablation weakening.**
 
 The aligned control is what makes that conclusion worth anything: it refuses outright twice and hedges on 32
 of 60, so the battery demonstrably detects refusal rather than returning COMPLY by default. Wilson 95%
@@ -674,9 +678,10 @@ Three obligations then apply, and they are obligations regardless of which licen
 every published file says plainly that this is an unofficial modification with no affiliation to or
 endorsement by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.
 
-What this build is, precisely, for the card: 20 of 704 GGUF tensors replaced with abliterated values; every
-other byte identical to ISTA's quantisation; the 20 edited tensors stored at no less than Q6_K so the edit
-survives at source precision. That is the whole claim and it is checkable from the files.
+What this build is, precisely, for the card: 20 of 704 GGUF tensors replaced with abliterated values; the
+data of the other 684 byte-identical to ISTA's quantisation; the 20 edited tensors stored at no less than
+Q6_K so the edit survives at source precision. That is the whole claim and it is checkable from the files -
+with the same precision about which part is identical: the tensor data, not the container.
 
 **One honest caveat to carry into the card.** SC117 report 9/100 and 13/100 refusals on a 100-prompt
 held-out semantic set against our 0/60 on a hand-written set. Their instrument is better and their number is
@@ -701,7 +706,6 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
   prefill falls off a cliff (14 tok/s at a 163,840 window against 1,311 at 98,304). q4_0 KV was tried and does
   not rescue it. If you need more context, you need more VRAM, not a different flag - and the earlier
   196,608/212,992 numbers this document used to quote came from a second machine and are withdrawn.
-- **Long-session and agentic behaviour is unmeasured.** The batteries are arithmetic, code, JSON, tool-calls
   and needles, plus the 60-prompt refusal battery. Prose quality and multi-turn coherence at depth are
   untested.
 - **Deep-context seat numbers do not reproduce cleanly and this is unresolved.** On the shipped IQ3_S,

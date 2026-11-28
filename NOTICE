@@ -35,6 +35,8 @@ It contains material from four upstream projects:
 
 WHAT WAS CHANGED, per section 4(b) of the License
 -------------------------------------------------
+Changes made 2026-11-27 and 2026-11-28. The same dates are recorded in each file's metadata
+under hotwire.revision, and in PROVENANCE.json.
 In each .gguf file: 20 of 704 tensors - blk.4 through blk.23, attn_output.weight -
 have been replaced with the abliterated values and stored at Q6_K or a
 higher-precision type. Every other tensor is byte-identical to the ISTA-DASLab

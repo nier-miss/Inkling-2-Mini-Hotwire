@@ -28,9 +28,10 @@ tags:
 
 Four GGUF builds of [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (26.4B total,
 3.4B active, 128-expert looped MoE), each carrying SC117's refusal-direction abliteration expressed inside
-ISTA-DASLab's per-tensor GSQ-RCO quantisation. **20 of 704 tensors are replaced. Every other byte is identical
-to the upstream quantisation**, and the 20 edited tensors are stored at no less than Q6_K so the edit survives
-at source precision.
+ISTA-DASLab's per-tensor GSQ-RCO quantisation. **20 of 704 tensors are replaced; the data of the other 684 is
+byte-identical to the upstream quantisation** (the container is not - rebuilding moves offsets, and the
+modification notice rewrites the header). The 20 edited tensors are stored at no less than Q6_K so the edit
+survives at source precision.
 
 | build | file | size | bpw* | KL vs BF16 base | hard refusals |
 |---|---|---|---|---|---|
@@ -147,7 +148,9 @@ write.
 
 ## Vision works
 
-The upstream projector `mmproj-Inkling-2-Mini-BF16.gguf` (included, unmodified, not abliterated) works with
+These builds are text-only. Vision needs the upstream projector `mmproj-Inkling-2-Mini-BF16.gguf`, which is
+not redistributed here (its repository declares no licence) - take it from `ggml-org/Inkling-2-Mini-GGUF`. It is
+unmodified and not abliterated, and it works with
 these builds. Tested: reading text from an image produced the correct content from the reasoning trace. The
 projector is separate from the language model and unaffected by the edit.
 
@@ -211,7 +214,7 @@ repository does not add it to its own terms and does not claim to impose it.
 | file | what |
 |---|---|
 | four `Inkling-2-Mini-Hotwire-*.gguf` | the builds, sizes and KL in the table above |
-| `mmproj-Inkling-2-Mini-BF16.gguf` | vision projector, upstream and unmodified (642 MB) |
+| `mmproj-Inkling-2-Mini-BF16.gguf` | **not shipped** - the upstream projector, for vision; fetch it from ggml-org |
 | `SHA256SUMS` | hash of every file above |
 | `PROVENANCE.json` | upstream repos, source hashes, ablation parameters, verified invariants |
 | `LICENSE` | Apache-2.0 |
