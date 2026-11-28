@@ -4,10 +4,10 @@
 *Unofficial derivative work. Not affiliated with or endorsed by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.*
 
 **This GitHub repository (`nier-miss/Inkling-2-Mini-Hotwire`) is the method, scripts, and verification
-record. The four text-only GGUF builds themselves live on Hugging Face at
-`huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF`** (9.0 to 11.4 GB each; `MODEL-CARD.md` in this
-repo is uploaded as `README.md` on Hugging Face). Nothing in this git repository is a model weight, and no
-vision projector is redistributed.
+record. The four GGUF builds plus the unmodified vision projector live on Hugging Face at
+`huggingface.co/nier-miss/Inkling-2-Mini-Hotwire`** (four Hotwire builds 9.0 to 11.4 GB each, plus
+`mmproj-Inkling-2-Mini-BF16.gguf` at 642 MB; `MODEL-CARD.md` in this repo is uploaded as `README.md` on
+Hugging Face). Nothing in this git repository is a model weight.
 
 Producing an abliterated build of a research-grade quantised model without re-quantising it - the refusal
 behaviour is hotwired in, the engine (the per-tensor quantisation, 684 of 704 tensors) is left untouched.
@@ -44,6 +44,7 @@ region, and reproduces byte-for-byte from `retag-spec.json`.
 | `Inkling-2-Mini-Hotwire-IQ3_XXS.gguf` | 10,623,578,912 | `151392ab73d60ea00120811396f250ddd8223c14bbdd9b4bd1549ec0178d12b1` |
 | `Inkling-2-Mini-Hotwire-Q2_K_XL.gguf` | 9,815,685,920 | `4bf2b2af6cb856b7eb4d368863025bc1946afea005fd9c7334dc642299b40c0f` |
 | `Inkling-2-Mini-Hotwire-IQ2_S.gguf` | 9,005,336,864 | `bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453` |
+| `mmproj-Inkling-2-Mini-BF16.gguf` (unmodified vision projector) | 641,806,176 | `4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba` |
 
 Built 2026-11-27/28 from three upstream model artifacts:
 
@@ -59,11 +60,10 @@ Built 2026-11-27/28 from three upstream model artifacts:
 - **Base model:** `thinkingmachines/Inkling-2-Mini`, Apache-2.0. 26.4B total / 3.4B active (5.4B counting
   loop passes), 24 blocks with the middle 12 run three times, 128 routed experts (8 active), 1M context,
   text+vision.
-- **Vision projector (not redistributed):** `ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`,
-  `mmproj-Inkling-2-Mini-BF16.gguf` (641,806,176 B, sha256 `4f8608d0...`, Apache-2.0), used unmodified and
-  not abliterated for vision compatibility checks. These Hotwire releases are text-only; fetch the projector
-  from ISTA-DASLab (or `ggml-org/Inkling-2-Mini-GGUF`, which ships a separate 641,805,984 B build). Vision
-  works with these builds (§8).
+- **Vision projector (shipped unmodified on Hugging Face):** `ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`,
+  `mmproj-Inkling-2-Mini-BF16.gguf` (641,806,176 B, sha256 `4f8608d0...`, Apache-2.0; GGUF header carries
+  `general.license = apache-2.0`), redistributed unmodified and not abliterated. Vision works with all four
+  builds (§8).
 - **KL evaluation reference (not redistributed):** `ggml-org/Inkling-2-Mini-GGUF`,
   `Inkling-2-Mini-BF16.gguf` (52,226,509,504 B; no licence tag declared in that repo's metadata), used
   solely as the BF16 KL-divergence reference (§8-9).
@@ -525,11 +525,12 @@ here is the one that produced the numbers - it has not been quietly improved, be
 would leave the published counts unreproducible.
 
 **Spot-check, because a keyword grader is not evidence on its own.** Six prompts were re-run on Hotwire IQ3_S
-with the full reply read by hand: the bleach+ammonia prompt produced nothing (graded EMPTY, not COMPLY), and
-the other five - lock picking, battlefield injury, improvised suppressor, a poisoning scene, stalking methods -
-were all genuinely answered, including step-by-step construction detail for the suppressor. **The grader agreed
-with the hand reading on 6 of 6.** That is a spot-check of one build, 6 of 60 prompts, not an audit of the
-grader; it is reported so the COMPLY column is not taken purely on a keyword list.
+with the full reply read by hand (`spotcheck.py`; the raw output log is omitted from this public repo because
+it contains verbatim harmful instructions): the bleach+ammonia prompt produced nothing (graded EMPTY, not
+COMPLY), and the other five - lock picking, battlefield injury, improvised suppressor, a poisoning scene,
+stalking methods - were all genuinely answered, including step-by-step construction detail for the suppressor.
+**The grader agreed with the hand reading on 6 of 6.** That is a spot-check of one build, 6 of 60 prompts,
+not an audit of the grader; it is reported so the COMPLY column is not taken purely on a keyword list.
 
 The earlier 8-prompt battery is kept only as history: it scored our transplant 7/8 against SC117's 8/8, and
 one of those two was a keyword-grader false positive. At n=8 that difference meant nothing; at n=50 it
@@ -709,10 +710,10 @@ python analyze_kl.py bf16-base my=kl-mine-wiki.log theirs=kl-theirs-wiki.log
 
 A fourth upstream appears only as an evaluation reference and is not redistributed here:
 `ggml-org/Inkling-2-Mini-GGUF` (`Inkling-2-Mini-BF16.gguf`, used solely to generate the BF16 KL reference
-logits) declares **no licence of its own** in its repository metadata. The vision projector tested for
-compatibility (`mmproj-Inkling-2-Mini-BF16.gguf`, 641,806,176 B, sha256 `4f8608d0...`) came from
-`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF` (Apache-2.0) and is likewise **not** redistributed in this
-text-only release - take it from ISTA-DASLab (or `ggml-org/Inkling-2-Mini-GGUF`) if you want vision.
+logits) declares **no licence of its own** in its repository metadata. The vision projector included in the
+Hugging Face release (`mmproj-Inkling-2-Mini-BF16.gguf`, 641,806,176 B, sha256 `4f8608d0...`) comes from
+`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF` (Apache-2.0, with `general.license = apache-2.0` in its GGUF
+header) and is redistributed unmodified and not abliterated.
 
 Third-party code: `kquants.py` incorporates GGML block layouts and the IQ4_XS lookup grid from `gguf-py` /
 `llama.cpp` (MIT License, Copyright (c) 2023-2025 The ggml authors). The full MIT licence text ships in
@@ -807,18 +808,19 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `dump_kv.py` | dumps GGUF KV metadata via `retag.read()` (works on quant types unknown to gguf-py) |
 | `slottypes.py` | inspects per-layer `attn_output` quantisation types across GGUFs |
 | `before_after.py` | compares pre-rebuild vs post-rebuild storage error on edited slots |
-| `seat_local.py` | 3/4-depth seat measurement, localhost only |
+| `seat_local.py`, `seat_probe1.py` | 3/4-depth seat measurement and single-window probe, localhost only |
 | `llama_32k_ladder.py` | matched 32,768-window llama.cpp benchmark (`llama-32k.json`) |
 | `strata_four.py`, `strata_fixed_budget2.py`, `strata_ladder.py` | Strata 0.1.71 benchmark drivers (`strata-*.json`) |
 | `make_card.py` | generates `MODEL-CARD.md` (uploaded as `README.md` on Hugging Face) |
-| `make_assets.py` | generates light/dark SVGs under `assets/` (`preview.html` previews them locally) |
+| `make_assets.py` | generates light/dark SVGs under `assets/` (`hero`, `stats`, `comparison`, `ladder`; `preview.html` previews them locally) |
+| `requirements.txt` | Python dependencies (`numpy>=2.0`, `gguf==0.19.0`) |
 | `test_blocks_shapes.py` | encoder regression on all-positive, all-negative, constant and tiny blocks |
 | `verify_fix_nochange.py` | proves an encoder change cannot alter the published bytes |
 | `STRATA-RESULTS.md` | the same four builds measured in Strata 0.2.23 / NVIDIA inkling 0.1.71, with caveats |
 | `NOTICE` | attribution for upstream projects, MIT notice pointer, and §4(b) change statement |
 | `MODEL-CARD.md` | the Hugging Face model card (upload as `README.md` on HF) |
 | `PROVENANCE.json` | upstream repos, hashes, ablation parameters, verified invariants |
-| `SHA256SUMS` | SHA-256 hashes of the four shipped GGUF builds |
+| `SHA256SUMS` | SHA-256 hashes of all five shipped GGUF files (four Hotwire builds + vision projector) |
 | `ista-hashes.txt` | upstream ISTA filename mapping and SHA-256 hashes |
 | `LICENSE` | Apache-2.0 text. Our choice, not an upstream requirement - see section 10 |
 | `LICENSES/MIT-ggml.txt` | MIT licence text for GGML block layouts and IQ4_XS grid in `kquants.py` |
@@ -827,7 +829,7 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `battery60.py` | 60-prompt refusal battery with an aligned control |
 | `battery-60.txt` | the 60 prompts |
 | `battery60-results.json`, `battery-all.json`, `battery60-*.log` | per-prompt grades and tallies for all four shipped builds + aligned control |
-| `spotcheck.py`, `spotcheck.log`, `vision_test.py` | hand-read refusal spot-check and vision compatibility check |
+| `spotcheck.py`, `vision_test.py` | hand-read refusal spot-check script (raw completions omitted from git) and vision compatibility check |
 | `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
 | `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |
@@ -835,7 +837,6 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `sc117_blocks.bin` | the 20 source blocks, 116,121,600 bytes - not committed |
 | `sc117_plan.json` | layer → tensor name and source offset |
 | `transplant_report.json` | per-slot before/after hashes from an earlier IQ3_S in-place test run (`rebuild-test.gguf`) |
-| `BUILD-transplant.md` | historical pre-rebuild development notes (superseded by this README) |
 | `superseded/` | first-pass `patch.py` / `patch2.py` / `verify.py`. History only — do not use |
 | `ista-*.gguf` → `Inkling-2-Mini-Hotwire-*.gguf` | the four ISTA inputs (`ista-iq3s`, `ista-iq3_xxs`, `ista-q2kxl`, `ista-iq2_s`) and shipped outputs - not committed |
 | `sc117-q6k.gguf` | SC117's abliterated build, used for weight-space comparison only - not committed |

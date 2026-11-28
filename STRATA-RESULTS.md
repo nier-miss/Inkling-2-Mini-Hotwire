@@ -224,6 +224,6 @@ figure - KL 0.0479 against 0.1382 - not throughput.
   same defaults would measure the KV offload, not the build.
 - Strata 0.2.23 release notes report speedups moving 0.1.70 -> 0.1.71 on RTX 5090 / 5090 Laptop.
   Our figures neither confirm nor dispute them: we only ran 0.1.71 on an RTX 5080.
-- Vision was off. Our builds support it, but the vision projector is not redistributed with them
-  (see NOTICE); in Strata it is a ~0.64 GB download from Strata's own sources, and enabling it
-  allocates memory that changes the fit.
+- Vision was off during these speed runs. Our builds support it (the unmodified ISTA-DASLab vision
+  projector ships in the Hugging Face repo, see NOTICE); in Strata vision is a ~0.64 GB download
+  from Strata's own sources, and enabling it allocates memory that changes the fit.

@@ -7,7 +7,7 @@ base_model:
   - SC117/Inkling-2-Mini-abliterated-FIT-GGUF
 base_model_relation: merge
 library_name: gguf
-pipeline_tag: text-generation
+pipeline_tag: image-text-to-text
 language:
   - en
 tags:
@@ -17,7 +17,7 @@ tags:
   - moe
   - abliterated
   - uncensored
-  - text-generation
+  - vision
 ---
 
 # Inkling-2-Mini-Hotwire
@@ -25,8 +25,8 @@ tags:
 *Unofficial derivative work. Not affiliated with or endorsed by Thinking Machines Lab, ISTA-DASLab, SC117 or ggml-org.*
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/hero-dark.svg">
-  <img alt="Hotwire: ignition bypassed, engine intact" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/hero-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/hero-dark.svg">
+  <img alt="Hotwire: ignition bypassed, engine intact" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/hero-light.svg">
 </picture>
 
 **SC117's abliterated weights, hotwired into ISTA-DASLab's quantisations. Ignition bypassed, engine intact.**
@@ -46,8 +46,8 @@ survives at source precision.
 | **IQ2_S** | `Inkling-2-Mini-Hotwire-IQ2_S.gguf` | 9.01 GB | 2.76 | 0.1382 | **0/60** |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/stats-dark.svg">
-  <img alt="Key measurements" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/stats-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/stats-dark.svg">
+  <img alt="Key measurements" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/stats-light.svg">
 </picture>
 
 \* bpw is total bits over 26.07e9 parameters - the same basis ISTA-DASLab state on their card, which
@@ -125,6 +125,11 @@ measured 906.4 / 13.9.) llama.cpp is 18-25% faster on prefill and 14-18% faster 
 and mid depths; at the deepest prompt the two tie. The cliff was a configuration default, not an
 engine limit.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/comparison-dark.svg">
+  <img alt="KL divergence across builds and 128k decode across llama.cpp and Strata" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/comparison-light.svg">
+</picture>
+
 **At 262,144 decode collapses even with fp8**: 687.4 prefill (-31%) and **7.2** decode (-85%) at a
 196,372-token prompt, because the KV still does not fit (`145152 VRAM + 116992 host`) and the engine
 spills the KV to RAM rather than the cold experts. Flash-Next is fast precisely because it does the
@@ -137,7 +142,7 @@ There is also a native hybrid mode, `--ram-experts-gb`, that keeps experts in pi
 (`experts=1984 GPU0 / 1088 host`). On a 16 GB card it beats the default by freeing VRAM for the KV -
 41.1 tok/s at 98k against the default's 14.1 - but `--kv fp8` with every expert in VRAM is better
 still at 49.3. Use hybrid when the model will not fit any other way. Full method and caveats:
-`STRATA-RESULTS.md` in the GitHub repository.
+[`STRATA-RESULTS.md`](https://github.com/nier-miss/Inkling-2-Mini-Hotwire/blob/main/STRATA-RESULTS.md) (also included in this repo).
 
 ## What was actually changed
 
@@ -164,20 +169,18 @@ write.
 
 ## Vision works
 
-These builds are text-only. Vision needs the upstream projector `mmproj-Inkling-2-Mini-BF16.gguf`, which is
-**not redistributed** in this text-only release - take it from
+The upstream projector `mmproj-Inkling-2-Mini-BF16.gguf` (642 MB, unmodified and not abliterated, from
 [`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF)
-(Apache-2.0, the exact 641,806,176 B file tested here) or from `ggml-org/Inkling-2-Mini-GGUF`. It is
-unmodified and not abliterated, and it works with these builds. Tested: reading text from an image produced
-the correct content from the reasoning trace. The projector is separate from the language model and
-unaffected by the edit.
+under Apache-2.0) is included in this repository and works with all four builds. Tested: reading text from
+an image produced the correct content from the reasoning trace. The projector is separate from the language
+model and unaffected by the edit.
 
 ## Usage
 
 ```bash
 llama-server -m Inkling-2-Mini-Hotwire-IQ3_S.gguf --jinja -c 16384 -ngl 99
 
-# with images (using upstream mmproj fetched separately)
+# with images
 llama-server -m Inkling-2-Mini-Hotwire-IQ3_S.gguf \
              --mmproj mmproj-Inkling-2-Mini-BF16.gguf --jinja -c 16384 -ngl 99
 ```
@@ -197,8 +200,8 @@ Measured on the shipped `IQ3_S`, one RTX 5080 (16 GB, display attached), q8_0 KV
 | 163,840 | 122,880 | collapses (14.2 tok/s at 2% depth, cancelled) | - | - |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/ladder-dark.svg">
-  <img alt="Prefill falls off a cliff above a 131072 token window" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire-GGUF/resolve/main/assets/ladder-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/ladder-dark.svg">
+  <img alt="Prefill falls off a cliff above a 131072 token window" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/ladder-light.svg">
 </picture>
 
 **131,072 is the practical ceiling on a 16 GB card with a display.** Above it the prefill falls off a cliff:
@@ -233,14 +236,13 @@ repository does not add it to its own terms and does not claim to impose it.
 
 | file | what |
 |---|---|
-| four `Inkling-2-Mini-Hotwire-*.gguf` | the text-only builds, sizes and KL in the table above |
-| `SHA256SUMS` | SHA-256 hashes of the four GGUF builds |
+| four `Inkling-2-Mini-Hotwire-*.gguf` | the four Hotwire builds, sizes and KL in the table above |
+| `mmproj-Inkling-2-Mini-BF16.gguf` | vision projector (642 MB), unmodified from ISTA-DASLab (Apache-2.0) |
+| `SHA256SUMS` | SHA-256 hashes of all five GGUF files above |
 | `PROVENANCE.json` | upstream repos, source hashes, ablation parameters, verified invariants |
+| `STRATA-RESULTS.md` | full Strata 0.1.71 benchmark notes and caveats |
 | `NOTICE` | upstream attribution and Apache-2.0 section 4(b) modification statement |
 | `LICENSE` | Apache-2.0 |
-
-*(Vision projector `mmproj-Inkling-2-Mini-BF16.gguf` is not shipped here; fetch it from
-`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF` or `ggml-org/Inkling-2-Mini-GGUF`.)*
 
 Verify a download with `sha256sum -c SHA256SUMS`.
 
@@ -254,13 +256,13 @@ with `finish_reason: length`, that is the reasoning trace spending your token bu
 ## Attribution
 
 - **Weights:** Thinking Machines Lab - [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini), Apache-2.0.
-- **Quantisation (& tested vision projector):** ISTA-DASLab - [`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) (GSQ + RCO), Apache-2.0.
+- **Quantisation & vision projector:** ISTA-DASLab - [`ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) (GSQ + RCO, plus unmodified `mmproj-Inkling-2-Mini-BF16.gguf`), Apache-2.0.
 - **Abliteration:** SC117 - [`SC117/Inkling-2-Mini-abliterated-FIT-GGUF`](https://huggingface.co/SC117/Inkling-2-Mini-abliterated-FIT-GGUF), Apache-2.0.
 - **BF16 KL evaluation reference (not redistributed):** ggml-org - [`ggml-org/Inkling-2-Mini-GGUF`](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF).
 - **Transplant, measurements and this document:** nier-miss (Hotwire build; method repo [`github.com/nier-miss/Inkling-2-Mini-Hotwire`](https://github.com/nier-miss/Inkling-2-Mini-Hotwire)).
 
-All three upstream model artifacts carried in the weights are Apache-2.0, and the licence text ships with
-this repository. No vision projector or ggml-org files are redistributed here. See `NOTICE` for the full
+All three upstream model artifacts distributed here are Apache-2.0, and the licence text ships with this
+repository. No files from `ggml-org/Inkling-2-Mini-GGUF` are redistributed here. See `NOTICE` for the full
 attribution and for exactly what was changed in each file.
 
 **Unofficial.** This is an independent modification. It is not affiliated with, endorsed by or sponsored by

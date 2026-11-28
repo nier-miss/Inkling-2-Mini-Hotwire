@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Prefill falls off a cliff above a 131072 window">
   <rect width="1200" height="300" fill="#ffffff"/>
 
-  <line x1="90" y1="234.0" x2="1130" y2="234.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <line x1="90" y1="234.0" x2="1110" y2="234.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
   <text x="76" y="238.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">0</text>
-  <line x1="90" y1="196.5" x2="1130" y2="196.5" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <line x1="90" y1="196.5" x2="1110" y2="196.5" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
   <text x="76" y="200.5" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">400</text>
-  <line x1="90" y1="159.0" x2="1130" y2="159.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <line x1="90" y1="159.0" x2="1110" y2="159.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
   <text x="76" y="163.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">800</text>
-  <line x1="90" y1="121.5" x2="1130" y2="121.5" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <line x1="90" y1="121.5" x2="1110" y2="121.5" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
   <text x="76" y="125.5" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">1200</text>
-  <line x1="90" y1="84.0" x2="1130" y2="84.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
+  <line x1="90" y1="84.0" x2="1110" y2="84.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>
   <text x="76" y="88.0" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="end">1600</text>
-  <text x="468.7" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">64k</text>
-  <text x="658.0" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">96k</text>
-  <text x="847.3" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">128k</text>
-  <text x="1036.6" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">160k</text>
-  <polyline points="468.7,90.2 658.0,111.1 847.3,141.3" fill="none" stroke="#d9480f" stroke-width="3"/>
-  <polyline points="847.3,141.3 1036.6,232.7" fill="none"
+  <text x="461.4" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">64k</text>
+  <text x="647.1" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">96k</text>
+  <text x="832.7" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">128k</text>
+  <text x="1018.4" y="258" fill="#59636e" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">160k</text>
+  <polyline points="461.4,90.2 647.1,111.1 832.7,141.3" fill="none" stroke="#d9480f" stroke-width="3"/>
+  <polyline points="832.7,141.3 1018.4,232.7" fill="none"
             stroke="#c92a2a" stroke-width="3" stroke-dasharray="6 6"/>
 
-  <circle cx="468.7" cy="90.2" r="6" fill="#d9480f"/>
-  <text x="468.7" y="76.2" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">1534</text>
-  <circle cx="658.0" cy="111.1" r="6" fill="#d9480f"/>
-  <text x="658.0" y="97.1" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">1311</text>
-  <circle cx="847.3" cy="141.3" r="6" fill="#d9480f"/>
-  <text x="847.3" y="127.3" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">989</text>
-  <circle cx="1036.6" cy="232.7" r="6" fill="#c92a2a"/>
-  <text x="1036.6" y="218.7" fill="#c92a2a" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">14.2*</text>
-  <text x="90" y="30" fill="#1f2328" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Prefill tok/s against window &#183; RTX 5080 16 GB, display attached</text>
-  <text x="1036.6" y="266.7" fill="#c92a2a" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">VRAM wall (*2% depth, cancelled)</text>
+  <circle cx="461.4" cy="90.2" r="6" fill="#d9480f"/>
+  <text x="461.4" y="76.2" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">1534</text>
+  <circle cx="647.1" cy="111.1" r="6" fill="#d9480f"/>
+  <text x="647.1" y="97.1" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">1311</text>
+  <circle cx="832.7" cy="141.3" r="6" fill="#d9480f"/>
+  <text x="832.7" y="127.3" fill="#d9480f" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">989</text>
+  <circle cx="1018.4" cy="232.7" r="6" fill="#c92a2a"/>
+  <text x="1018.4" y="218.7" fill="#c92a2a" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">14.2*</text>
+  <text x="90" y="30" fill="#1f2328" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">llama.cpp prefill tok/s against window &#183; RTX 5080 16 GB, display attached</text>
+  <text x="1110" y="280" fill="#c92a2a" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">*160k: 14.2 tok/s at 2% depth, cancelled (VRAM wall)</text>
 </svg>

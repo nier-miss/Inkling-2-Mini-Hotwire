@@ -46,7 +46,7 @@ def hero(t, tag):
     <circle cx="66" cy="68" r="21" fill="none" stroke="{t['muted']}" stroke-width="2.5"/>
     <line x1="66" y1="68" x2="66" y2="51" stroke="{t['muted']}" stroke-width="2.5"/>
     <line x1="66" y1="47" x2="66" y2="89" stroke="{t['border']}" stroke-width="2.5" stroke-dasharray="3 4"/>
-    <text x="66" y="10" fill="{t['muted']}" font-family="ui-monospace,monospace" font-size="11"
+    <text x="66" y="-8" fill="{t['muted']}" font-family="ui-monospace,monospace" font-size="11"
           text-anchor="middle" letter-spacing="2">IGNITION</text>
 
     <!-- the original circuit, cut -->
@@ -77,7 +77,7 @@ def hero(t, tag):
 
 def stats(t, tag):
     tiles = [
-        ("4", "quantisations", "9.0 - 11.4 GB"),
+        ("4 + vision", "GGUF builds + mmproj", "9.0 - 11.4 GB + 0.64 GB"),
         ("20 / 704", "tensors replaced", "684 byte-identical"),
         ("0.0479", "KL vs BF16 base", "IQ3_S, wikitext"),
         ("0 / 60", "hard refusals", "all 4 builds (ctrl 2/60)"),
@@ -88,11 +88,11 @@ def stats(t, tag):
         x = x0 + i * (w + gap)
         out.append(f'''  <rect x="{x}" y="24" width="{w}" height="132" rx="12" fill="{t['panel']}" stroke="{t['border']}"/>
   <text x="{x+22}" y="80" fill="{t['fg']}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
-        font-size="34" font-weight="700">{big}</text>
+        font-size="32" font-weight="700">{big}</text>
   <text x="{x+22}" y="106" fill="{t['muted']}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
         font-size="14">{label}</text>
   <text x="{x+22}" y="131" fill="{t['muted']}" font-family="ui-monospace,monospace"
-        font-size="12.5">{sub}</text>''')
+        font-size="12">{sub}</text>''')
     body = "\n".join(out)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 176" width="1200" height="176" role="img" aria-label="Key measurements">
   <rect width="1200" height="176" fill="{t['bg']}"/>
@@ -103,11 +103,89 @@ def stats(t, tag):
 '''
 
 
+def comparison(t, tag):
+    """Two-panel chart: (left) KL vs size across 4 builds; (right) 128k decode across engines & KV formats."""
+    W, H = 1200, 320
+    # Left panel: x=24..582, y=20..296
+    # Right panel: x=606..1176, y=20..296
+    out = [
+        f'  <rect width="{W}" height="{H}" fill="{t["bg"]}"/>',
+        f'  <rect x="24" y="16" width="560" height="288" rx="12" fill="{t["panel"]}" stroke="{t["border"]}"/>',
+        f'  <rect x="608" y="16" width="568" height="288" rx="12" fill="{t["panel"]}" stroke="{t["border"]}"/>',
+        # Left header
+        f'  <text x="48" y="48" fill="{t["fg"]}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Quality vs size &#183; KL divergence vs BF16 base</text>',
+        f'  <text x="48" y="68" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11.5">wikitext-2 (20x512) &#183; lower is closer to base</text>',
+    ]
+    # Left horizontal bars
+    builds = [
+        ("IQ3_S",   "11.43 GB", 0.0479, t["ok"]),
+        ("IQ3_XXS", "10.62 GB", 0.0638, t["cool"]),
+        ("Q2_K_XL", " 9.82 GB", 0.0943, t["hot"]),
+        ("IQ2_S",   " 9.01 GB", 0.1382, t["hot2"]),
+    ]
+    bx0, bw_max, max_kl = 172, 316, 0.15
+    for i, (name, sz, kl, col) in enumerate(builds):
+        by = 98 + i * 48
+        bw = (kl / max_kl) * bw_max
+        out.append(f'  <text x="48" y="{by+16}" fill="{t["fg"]}" font-family="ui-monospace,monospace" font-size="13" font-weight="600">{name}</text>')
+        out.append(f'  <text x="48" y="{by+32}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11">{sz.strip()}</text>')
+        out.append(f'  <rect x="{bx0}" y="{by+4}" width="{bw_max}" height="22" rx="4" fill="{t["bg"]}" stroke="{t["border"]}" stroke-width="0.8"/>')
+        out.append(f'  <rect x="{bx0}" y="{by+4}" width="{bw:.1f}" height="22" rx="4" fill="{col}" opacity="0.9"/>')
+        out.append(f'  <text x="{bx0+bw_max+12}" y="{by+20}" fill="{t["fg"]}" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">{kl:.4f}</text>')
+
+    # Right panel: 128k decode tok/s across 49.6k, 73.5k, 98.0k
+    out.append(f'  <text x="632" y="48" fill="{t["fg"]}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">128k decode &#183; llama.cpp vs Strata fp16 / fp8 KV</text>')
+    out.append(f'  <text x="632" y="68" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11.5">IQ3_S on RTX 5080 16 GB &#183; --kv fp8 removes the 72k cliff</text>')
+
+    rx0, ry0, rx1, ry1 = 674, 102, 1140, 250
+    max_dec = 80.0
+    xs = [rx0 + 46, (rx0 + rx1) / 2, rx1 - 42]
+    depths = ["~49.6k", "~73.5k", "~98.0k"]
+    py = lambda v: ry1 - (v / max_dec) * (ry1 - ry0)
+
+    for v in (0, 20, 40, 60, 80):
+        out.append(f'  <line x1="{rx0}" y1="{py(v):.1f}" x2="{rx1}" y2="{py(v):.1f}" stroke="{t["border"]}" stroke-width="1" opacity="0.6"/>')
+        out.append(f'  <text x="{rx0-10}" y="{py(v)+4:.1f}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11" text-anchor="end">{v}</text>')
+    for x, lbl in zip(xs, depths):
+        out.append(f'  <text x="{x:.1f}" y="{ry1+20}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">{lbl}</text>')
+
+    # Explicit (dx, dy, anchor) per point so no label ever touches a line or dot
+    series = [
+        ("llama.cpp q8_0",  [69.4, 64.3, 49.1], t["cool"], False, [(0, -11, "middle"), (0, -11, "middle"), (0, 18, "middle")]),
+        ("Strata --kv fp8", [60.7, 54.3, 49.3], t["ok"],   False, [(12, -2, "start"),  (12, -4, "start"),  (0, -11, "middle")]),
+        ("Strata fp16 def", [59.5, 50.1, 14.1], t["hot2"], True,  [(0, 17, "middle"),  (0, 17, "middle"),  (0, -11, "middle")]),
+    ]
+    for name, vals, col, dashed, offsets in series:
+        pts_str = " ".join(f"{x:.1f},{py(v):.1f}" for x, v in zip(xs, vals))
+        dash_attr = ' stroke-dasharray="6 5"' if dashed else ''
+        out.append(f'  <polyline points="{pts_str}" fill="none" stroke="{col}" stroke-width="2.8"{dash_attr}/>')
+        for x, v, (dx, dy, anc) in zip(xs, vals, offsets):
+            out.append(f'  <circle cx="{x:.1f}" cy="{py(v):.1f}" r="4.5" fill="{col}"/>')
+            out.append(f'  <text x="{x+dx:.1f}" y="{py(v)+dy:.1f}" fill="{col}" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="{anc}">{v:.1f}</text>')
+
+    # Legend at bottom of right panel
+    leg_y = 290
+    leg_items = [
+        (634, t["cool"], False, "llama.cpp q8_0"),
+        (786, t["ok"],   False, "Strata --kv fp8"),
+        (952, t["hot2"], True,  "Strata fp16 (cliff)"),
+    ]
+    for lx, col, dashed, lbl in leg_items:
+        dash_attr = ' stroke-dasharray="4 3"' if dashed else ''
+        out.append(f'  <line x1="{lx}" y1="{leg_y-4}" x2="{lx+18}" y2="{leg_y-4}" stroke="{col}" stroke-width="2.8"{dash_attr}/>')
+        out.append(f'  <text x="{lx+24}" y="{leg_y}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11">{lbl}</text>')
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="KL divergence across builds and 128k decode across engines">
+{chr(10).join(out)}
+</svg>
+'''
+
+
 def ladder(t, tag):
     """Prefill vs window, showing the cliff. Data straight from context-ladder.log."""
     pts = [(65536, 1534), (98304, 1311), (131072, 989), (163840, 14.24)]
     W, H = 1200, 300
-    x0, y0, x1, y1 = 90, 84, 1130, 234
+    x0, y0, x1, y1 = 90, 84, 1110, 234
     maxw, maxp = 180000, 1600
     px = lambda w: x0 + (w / maxw) * (x1 - x0)
     py = lambda p: y1 - (p / maxp) * (y1 - y0)
@@ -131,12 +209,12 @@ def ladder(t, tag):
   <polyline points="{px(131072):.1f},{py(989):.1f} {px(163840):.1f},{py(14.24):.1f}" fill="none"
             stroke="{t['hot2']}" stroke-width="3" stroke-dasharray="6 6"/>
 {"".join(chr(10)+d for d in dots)}
-  <text x="{x0}" y="30" fill="{t['fg']}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Prefill tok/s against window &#183; RTX 5080 16 GB, display attached</text>
-  <text x="{px(163840):.1f}" y="{py(14.24)+34:.1f}" fill="{t['hot2']}" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">VRAM wall (*2% depth, cancelled)</text>
+  <text x="{x0}" y="30" fill="{t['fg']}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">llama.cpp prefill tok/s against window &#183; RTX 5080 16 GB, display attached</text>
+  <text x="{x1}" y="{y1+46}" fill="{t['hot2']}" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="end">*160k: 14.2 tok/s at 2% depth, cancelled (VRAM wall)</text>
 </svg>
 '''
 
-for name, fn in (("hero", hero), ("stats", stats), ("ladder", ladder)):
+for name, fn in (("hero", hero), ("stats", stats), ("comparison", comparison), ("ladder", ladder)):
     for tag, t in THEMES.items():
         p = os.path.join(D, "%s-%s.svg" % (name, tag))
         open(p, "w", encoding="utf-8").write(fn(t, tag))

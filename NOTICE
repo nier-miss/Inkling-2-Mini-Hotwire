@@ -19,9 +19,10 @@ The distributed GGUF weights contain material from three upstream projects:
       Apache License, Version 2.0.
       GSQ scalar quantisation and RCO per-tensor type allocation. In every file
       released here, 684 of the 704 tensors are theirs and their tensor data is
-      byte-identical to the file they came from. The vision projector tested for
-      compatibility (mmproj-Inkling-2-Mini-BF16.gguf, 641,806,176 B) also came
-      from this repository and is NOT redistributed here.
+      byte-identical to the file they came from. The vision projector included
+      in the Hugging Face release (mmproj-Inkling-2-Mini-BF16.gguf, 641,806,176 B)
+      is redistributed unmodified and not abliterated from this repository under
+      Apache License, Version 2.0.
 
   SC117 - Inkling-2-Mini-abliterated-FIT-GGUF
       https://huggingface.co/SC117/Inkling-2-Mini-abliterated-FIT-GGUF

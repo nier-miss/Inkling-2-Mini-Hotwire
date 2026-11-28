@@ -1,6 +1,6 @@
 {
  "artifact": "Inkling-2-Mini-Hotwire",
- "hf_repo": "nier-miss/Inkling-2-Mini-Hotwire-GGUF",
+ "hf_repo": "nier-miss/Inkling-2-Mini-Hotwire",
  "github_repo": "nier-miss/Inkling-2-Mini-Hotwire",
  "description": "SC117's abliterated weights transplanted into ISTA-DASLab's GSQ-RCO quantisations of Inkling 2 Mini.",
  "built": "2026-11-27/28",
@@ -55,8 +55,8 @@
    "bytes": 641806176,
    "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba",
    "license": "Apache-2.0",
-   "note": "used for vision compatibility checks only; NOT redistributed with this text-only release. Fetch from ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF (ggml-org/Inkling-2-Mini-GGUF ships a separate 641,805,984 B build).",
-   "redistributed": false
+   "note": "redistributed unmodified and not abliterated from ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF (Apache-2.0; GGUF header carries general.license=apache-2.0).",
+   "redistributed": true
   },
   "kl_reference": {
    "repo": "ggml-org/Inkling-2-Mini-GGUF",
@@ -134,6 +134,11 @@
   "Inkling-2-Mini-Hotwire-IQ2_S.gguf": {
    "bytes": 9005336864,
    "sha256": "bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453"
+  },
+  "mmproj-Inkling-2-Mini-BF16.gguf": {
+   "bytes": 641806176,
+   "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba",
+   "note": "unmodified upstream vision projector from ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF (Apache-2.0)"
   }
  },
  "attribution": {

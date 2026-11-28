@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="KL divergence across builds and 128k decode across engines">
+  <rect width="1200" height="320" fill="#0d1117"/>
+  <rect x="24" y="16" width="560" height="288" rx="12" fill="#161b22" stroke="#30363d"/>
+  <rect x="608" y="16" width="568" height="288" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="48" y="48" fill="#e6edf3" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Quality vs size &#183; KL divergence vs BF16 base</text>
+  <text x="48" y="68" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11.5">wikitext-2 (20x512) &#183; lower is closer to base</text>
+  <text x="48" y="114" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="13" font-weight="600">IQ3_S</text>
+  <text x="48" y="130" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11">11.43 GB</text>
+  <rect x="172" y="102" width="316" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="0.8"/>
+  <rect x="172" y="102" width="100.9" height="22" rx="4" fill="#3fb950" opacity="0.9"/>
+  <text x="500" y="118" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.0479</text>
+  <text x="48" y="162" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="13" font-weight="600">IQ3_XXS</text>
+  <text x="48" y="178" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11">10.62 GB</text>
+  <rect x="172" y="150" width="316" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="0.8"/>
+  <rect x="172" y="150" width="134.4" height="22" rx="4" fill="#58a6ff" opacity="0.9"/>
+  <text x="500" y="166" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.0638</text>
+  <text x="48" y="210" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="13" font-weight="600">Q2_K_XL</text>
+  <text x="48" y="226" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11">9.82 GB</text>
+  <rect x="172" y="198" width="316" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="0.8"/>
+  <rect x="172" y="198" width="198.7" height="22" rx="4" fill="#ff8a3d" opacity="0.9"/>
+  <text x="500" y="214" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.0943</text>
+  <text x="48" y="258" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="13" font-weight="600">IQ2_S</text>
+  <text x="48" y="274" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11">9.01 GB</text>
+  <rect x="172" y="246" width="316" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="0.8"/>
+  <rect x="172" y="246" width="291.1" height="22" rx="4" fill="#ff5c33" opacity="0.9"/>
+  <text x="500" y="262" fill="#e6edf3" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.1382</text>
+  <text x="632" y="48" fill="#e6edf3" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">128k decode &#183; llama.cpp vs Strata fp16 / fp8 KV</text>
+  <text x="632" y="68" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11.5">IQ3_S on RTX 5080 16 GB &#183; --kv fp8 removes the 72k cliff</text>
+  <line x1="674" y1="250.0" x2="1140" y2="250.0" stroke="#30363d" stroke-width="1" opacity="0.6"/>
+  <text x="664" y="254.0" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11" text-anchor="end">0</text>
+  <line x1="674" y1="213.0" x2="1140" y2="213.0" stroke="#30363d" stroke-width="1" opacity="0.6"/>
+  <text x="664" y="217.0" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11" text-anchor="end">20</text>
+  <line x1="674" y1="176.0" x2="1140" y2="176.0" stroke="#30363d" stroke-width="1" opacity="0.6"/>
+  <text x="664" y="180.0" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11" text-anchor="end">40</text>
+  <line x1="674" y1="139.0" x2="1140" y2="139.0" stroke="#30363d" stroke-width="1" opacity="0.6"/>
+  <text x="664" y="143.0" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11" text-anchor="end">60</text>
+  <line x1="674" y1="102.0" x2="1140" y2="102.0" stroke="#30363d" stroke-width="1" opacity="0.6"/>
+  <text x="664" y="106.0" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11" text-anchor="end">80</text>
+  <text x="720.0" y="270" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">~49.6k</text>
+  <text x="907.0" y="270" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">~73.5k</text>
+  <text x="1098.0" y="270" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11.5" text-anchor="middle">~98.0k</text>
+  <polyline points="720.0,121.6 907.0,131.0 1098.0,159.2" fill="none" stroke="#58a6ff" stroke-width="2.8"/>
+  <circle cx="720.0" cy="121.6" r="4.5" fill="#58a6ff"/>
+  <text x="720.0" y="110.6" fill="#58a6ff" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">69.4</text>
+  <circle cx="907.0" cy="131.0" r="4.5" fill="#58a6ff"/>
+  <text x="907.0" y="120.0" fill="#58a6ff" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">64.3</text>
+  <circle cx="1098.0" cy="159.2" r="4.5" fill="#58a6ff"/>
+  <text x="1098.0" y="177.2" fill="#58a6ff" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">49.1</text>
+  <polyline points="720.0,137.7 907.0,149.5 1098.0,158.8" fill="none" stroke="#3fb950" stroke-width="2.8"/>
+  <circle cx="720.0" cy="137.7" r="4.5" fill="#3fb950"/>
+  <text x="732.0" y="135.7" fill="#3fb950" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="start">60.7</text>
+  <circle cx="907.0" cy="149.5" r="4.5" fill="#3fb950"/>
+  <text x="919.0" y="145.5" fill="#3fb950" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="start">54.3</text>
+  <circle cx="1098.0" cy="158.8" r="4.5" fill="#3fb950"/>
+  <text x="1098.0" y="147.8" fill="#3fb950" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">49.3</text>
+  <polyline points="720.0,139.9 907.0,157.3 1098.0,223.9" fill="none" stroke="#ff5c33" stroke-width="2.8" stroke-dasharray="6 5"/>
+  <circle cx="720.0" cy="139.9" r="4.5" fill="#ff5c33"/>
+  <text x="720.0" y="156.9" fill="#ff5c33" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">59.5</text>
+  <circle cx="907.0" cy="157.3" r="4.5" fill="#ff5c33"/>
+  <text x="907.0" y="174.3" fill="#ff5c33" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">50.1</text>
+  <circle cx="1098.0" cy="223.9" r="4.5" fill="#ff5c33"/>
+  <text x="1098.0" y="212.9" fill="#ff5c33" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600" text-anchor="middle">14.1</text>
+  <line x1="634" y1="286" x2="652" y2="286" stroke="#58a6ff" stroke-width="2.8"/>
+  <text x="658" y="290" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11">llama.cpp q8_0</text>
+  <line x1="786" y1="286" x2="804" y2="286" stroke="#3fb950" stroke-width="2.8"/>
+  <text x="810" y="290" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11">Strata --kv fp8</text>
+  <line x1="952" y1="286" x2="970" y2="286" stroke="#ff5c33" stroke-width="2.8" stroke-dasharray="4 3"/>
+  <text x="976" y="290" fill="#8b949e" font-family="ui-monospace,monospace" font-size="11">Strata fp16 (cliff)</text>
+</svg>
