@@ -548,9 +548,14 @@ instrument, one reference, one tokenisation.
 
 `llama-perplexity --kl-divergence`, wikitext-2 test 20 chunks x 512 (10,240 tokens); refusal corpus 4 chunks.
 
-**The published files** (wikitext, 20 chunks; recorded after the Q6_K rebuild and tabulated in `make_card.py`
-— note that the raw `kl-hotwire-*.log` files from these four post-rebuild passes are not committed in git,
-while all 14 pre-rebuild two-corpus `kl-*.log` files below are):
+**The published files** (wikitext, 20 chunks; each figure below is backed by a committed log,
+`kl-hotwire-<build>.log`, produced with llama.cpp b12803 against the shipped GGUF. Each log carries the
+file's own SHA-256, and each matches `SHA256SUMS` — so the log is evidence about *that exact file*, not a
+predecessor. All four were scored against the same reference logits (`Mean PPL(base) 7.656958` appears
+identically in all four, which is what proves it was one instrument). One precision: the `sha256:` line in
+each log is written by the runner from `sha256sum` immediately before the run, not by llama.cpp itself — so it
+attests which file was measured rather than proving it cryptographically. `sha256sum -c SHA256SUMS` is the
+independent check that the files on disk are the published bytes.
 
 | build | KL vs BF16 base |
 |---|---|
@@ -832,6 +837,7 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `battery-60.txt` | the 60 prompts |
 | `battery60-results.json`, `battery-all.json`, `battery60-*.log` | per-prompt grades and tallies for all four shipped builds + aligned control |
 | `spotcheck.py`, `vision_test.py` | hand-read refusal spot-check script (raw completions omitted from git) and vision compatibility check |
+| `kl-hotwire-*.log` | post-rebuild KL logs for the four **shipped** files; each stamped with its GGUF's SHA-256 |
 | `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
 | `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |
