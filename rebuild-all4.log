@@ -1,0 +1,55 @@
+Rebuild reproducibility, all four published files
+========================================================================
+Each file is rebuilt from its ISTA-DASLab source with the same two documented
+commands, then hashed and compared with SHA256SUMS.
+
+IQ3_S was proven separately earlier (see rebuild-reproduced.log); it is listed
+here from that run, not repeated.
+
+### Inkling-2-Mini-Hotwire-IQ3_XXS.gguf
+  source : ista-iq3_xxs.gguf
+  layers : 10=Q6_K 18=Q6_K 19=Q6_K 20=Q6_K 21=Q6_K 22=Q6_K 23=Q6_K 5=Q6_K 7=Q6_K 9=Q6_K
+  untouched tensors verified identical: 684, mismatches: 0
+  REBUILD OK
+  rebuild done in 37s, 10623578240 bytes
+### Inkling-2-Mini-Hotwire-Q2_K_XL.gguf
+  source : ista-q2kxl.gguf
+  layers : 10=Q6_K 13=Q6_K 15=Q6_K 17=Q6_K 18=Q6_K 19=Q6_K 20=Q6_K 21=Q6_K 22=Q6_K 23=Q6_K 4=Q6_K 5=Q6_K 6=Q6_K 7=Q6_K 9=Q6_K
+  untouched tensors verified identical: 684, mismatches: 0
+  REBUILD OK
+  rebuild done in 33s, 9815685248 bytes
+### Inkling-2-Mini-Hotwire-IQ2_S.gguf
+  source : ista-iq2_s.gguf
+  layers : 10=Q6_K 11=Q6_K 12=Q6_K 15=Q6_K 16=Q6_K 17=Q6_K 18=Q6_K 19=Q6_K 20=Q6_K 21=Q6_K 22=Q6_K 23=Q6_K 4=Q6_K 5=Q6_K 6=Q6_K 7=Q6_K 9=Q6_K
+  untouched tensors verified identical: 684, mismatches: 0
+  REBUILD OK
+  rebuild done in 32s, 9005336192 bytes
+
+### retag (data region verified byte-identical, header +672)
+  C:\Users\Jon\AppData\Local\hermes\profiles\nier\cache\scratch\rb4\Inkling-2-Mini-Hotwire-IQ3_XXS.gguf
+  data region: identical  (10611600384 bytes compared)
+  replaced in place, size 10623578240 -> 10623578912 (+672 header)
+  C:\Users\Jon\AppData\Local\hermes\profiles\nier\cache\scratch\rb4\Inkling-2-Mini-Hotwire-Q2_K_XL.gguf
+  data region: identical  (9803707392 bytes compared)
+  replaced in place, size 9815685248 -> 9815685920 (+672 header)
+  C:\Users\Jon\AppData\Local\hermes\profiles\nier\cache\scratch\rb4\Inkling-2-Mini-Hotwire-IQ2_S.gguf
+  data region: identical  (8993358336 bytes compared)
+  replaced in place, size 9005336192 -> 9005336864 (+672 header)
+  ALL PASS
+
+### hash comparison against SHA256SUMS
+  Inkling-2-Mini-Hotwire-IQ3_XXS.gguf      MATCH
+    built  151392ab73d60ea00120811396f250ddd8223c14bbdd9b4bd1549ec0178d12b1  10623578912 bytes
+    listed 151392ab73d60ea00120811396f250ddd8223c14bbdd9b4bd1549ec0178d12b1  10623578912 bytes
+  Inkling-2-Mini-Hotwire-Q2_K_XL.gguf      MATCH
+    built  4bf2b2af6cb856b7eb4d368863025bc1946afea005fd9c7334dc642299b40c0f  9815685920 bytes
+    listed 4bf2b2af6cb856b7eb4d368863025bc1946afea005fd9c7334dc642299b40c0f  9815685920 bytes
+  Inkling-2-Mini-Hotwire-IQ2_S.gguf        MATCH
+    built  bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453  9005336864 bytes
+    listed bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453  9005336864 bytes
+
+### IQ3_S (from rebuild-reproduced.log)
+  Inkling-2-Mini-Hotwire-IQ3_S.gguf        MATCH
+    built  edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f  11432725280 bytes
+
+RESULT: all four published files reproduce byte for byte

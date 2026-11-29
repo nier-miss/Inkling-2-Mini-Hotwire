@@ -41,9 +41,9 @@ RESULT
 
 SCOPE OF THIS TEST
   One of the four builds (IQ3_S), run independently after publication. The other three
-  use the same two commands and the same rule (build-all.log shows 684/684 untouched
-  tensors identical with 0 mismatches for all four; retag-verified.log shows the data
-  region identical and the +672-byte header for all four). Not re-run here.
+  were rebuilt the same way afterwards and all three matched as well - see
+  rebuild-all4.log, which covers IQ3_XXS, Q2_K_XL and IQ2_S and concludes that all four
+  published files reproduce byte for byte.
 
   Reproducibility depends on the same toolchain: the 20 edited tensors are re-quantised
   to Q6_K, and a different llama.cpp quantiser build could in principle emit different

@@ -367,10 +367,18 @@ sha256sum -c SHA256SUMS
 ```
 
 This adds 672 bytes to each header, leaves every tensor offset and tensor-data byte untouched, and
-reproduces all four `SHA256SUMS` hashes byte for byte. Verified end to end on `IQ3_S` after
-publication - the two commands above, run from `ista-iq3s.gguf`, produce
-`edee66d1...0812f` at 11,432,725,280 bytes, exactly the entry in `SHA256SUMS`.
-Full output in `rebuild-reproduced.log`. You can inspect the resulting header keys on any
+reproduces all four `SHA256SUMS` hashes byte for byte. Verified end to end after publication:
+each of the four files was rebuilt from its own ISTA-DASLab source with the two commands above,
+and all four hashed to exactly their entry in `SHA256SUMS`.
+
+| rebuilt from | size | sha256 | matches `SHA256SUMS` |
+|---|---|---|---|
+| `ista-iq3s.gguf` | 11,432,725,280 | `edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f` | yes |
+| `ista-iq3_xxs.gguf` | 10,623,578,912 | `151392ab73d60ea00120811396f250ddd8223c14bbdd9b4bd1549ec0178d12b1` | yes |
+| `ista-q2kxl.gguf` | 9,815,685,920 | `4bf2b2af6cb856b7eb4d368863025bc1946afea005fd9c7334dc642299b40c0f` | yes |
+| `ista-iq2_s.gguf` | 9,005,336,864 | `bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453` | yes |
+
+Full output in `rebuild-all4.log` (three files) and `rebuild-reproduced.log` (`IQ3_S`). You can inspect the resulting header keys on any
 file with `dump_kv.py <file.gguf>`.
 
 ### Step 8 — verify, three ways
