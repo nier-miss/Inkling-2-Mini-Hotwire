@@ -43,3 +43,17 @@ So a KL figure here carries roughly +/-0.0005 from reference regeneration, on to
 statistical error. Quote it at three significant figures (0.048), not four. The ordering across builds
 is unaffected. This also explains the 0.0004 gap previously seen between the in-place build (0.048330)
 and the shipped one (0.047924): it is reference variation, not a rebuild effect.
+
+
+=== CORRECTION to the interpretation above (appended after review) ===
+The phrase "not bit-reproducible" overreached. H1 (the original reference) was generated with flags that
+were not recorded, so H1 vs H2 differs in at least one uncontrolled variable; it does not establish
+same-configuration nondeterminism.
+What the comparison does support: rebuilding the reference from the same base, same corpus and same
+chunking but with the layer split left to the loader, produced an identical file size (2,040,673,380 B),
+an identical PPL(Q) for IQ3_S to six decimals, and a different PPL(base) (7.649507 vs 7.656958), moving the
+KL by 0.000375.
+The identical PPL(Q) is the informative part: general floating-point nondeterminism would perturb it too.
+It did not move, while the 52 GB base - which is what straddles GPU and CPU - did. That points to a
+different device split rather than nondeterministic arithmetic, so the practical caution stands (quote
+three significant figures) but the mechanism claimed was too strong.

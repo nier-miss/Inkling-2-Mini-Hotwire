@@ -557,11 +557,20 @@ each log is written by the runner from `sha256sum` immediately before the run, n
 attests which file was measured rather than proving it cryptographically. `sha256sum -c SHA256SUMS` is the
 independent check that the files on disk are the published bytes.
 
-**Precision of these figures.** The BF16 reference logits are *not* bit-reproducible: rebuilding them from
-`base-bf16.gguf` with the same corpus and chunking yields an identical file size but different floating-point
-values, which shifts `PPL(base)` by 0.0075 and the KL by 0.00038 (`kl-reference-rebuild.log`). A KL number
-here therefore carries about **±0.0005 from the reference alone**, on top of ±0.0015 statistical error, so
-read them at three significant figures — **0.048**, not 0.0479. The ordering between builds is unaffected.
+**Precision of these figures.** Rebuilding the BF16 reference logits from `base-bf16.gguf` - same corpus,
+same 20 x 512 chunking, but with the layer split left to the loader instead of pinned - produced an
+**identical file size** (2,040,673,380 B) and an **identical `PPL(Q)` for IQ3_S to six decimals**, but a
+different `PPL(base)`: 7.649507 against 7.656958, moving the KL from 0.047924 to 0.048299
+(`kl-reference-rebuild.log`).
+
+The identical `PPL(Q)` is the informative part: general floating-point nondeterminism would perturb that too.
+It did not move, while the 52 GB base - the model that straddles GPU and CPU - did. That points to a
+different **device split** rather than nondeterministic arithmetic, so this is a caution about load
+conditions, not a claim that the arithmetic is random.
+
+Either way, quote these at three significant figures: **0.048**, not 0.0479, with roughly +/-0.0005 of
+reference-dependent variation on top of the +/-0.0015 statistical error. The ordering between builds is
+unaffected.
 
 | build | KL vs BF16 base |
 |---|---|
