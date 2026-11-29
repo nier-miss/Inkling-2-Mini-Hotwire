@@ -574,8 +574,15 @@ arithmetic - and its flags were never recorded, which is the actual hole this ex
 Command for the rebuild, verbatim:
 
 ```
-llama-perplexity -m base-bf16.gguf -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512 --save-all-logits <out>   (llama.cpp b12803, llama-perplexity.exe sha256 a8bdd340a5a5e794b006fd9fb64bdea8ed72943c3ed7653d70712e89b928269a)
+llama-perplexity -m base-bf16.gguf -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512 --save-all-logits <out>
 ```
+
+**Toolchain.** llama.cpp b12803. `llama-perplexity.exe` is a 10,240-byte stub — the implementation lives in 52
+DLLs (290 MB), so hashing the exe proves almost nothing. The fingerprint over the whole set is
+`22356b5bc44c4235b341e077ee03fdd81d51c69ef0ad109afaad60766b9d28a8`, per-file hashes in `kl-toolchain.txt`.
+Worth noting for the difference above: the original reference file was written at 01:28 on 2026-11-28 and the
+executable dates from 01:04 the same night, so **the same build produced both** — build identity is ruled out
+as the cause of the 2.09 percent difference, which leaves the load configuration.
 
 So quote these at three significant figures: **0.048**, not 0.0479, and record the binary and the flags
 whenever a reference is generated. The corpus is anchored too: `wiki.test.raw` is 1,290,590 bytes, sha256
