@@ -5,11 +5,8 @@ __pycache__/
 *.pyc
 deep-req-*.json
 deep-resp-*.json
-srv-*.log
 context-matrix.log
-probe-*.log
 seat-local.log
-strata-*.log
 llama-*.log
 ladder*.json
 strata-deep-*.json

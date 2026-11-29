@@ -1,0 +1,18 @@
+=== IQ3_S
+  config budget after launch: 8.96
+  {"quant": "IQ3_S", "budget": "8.96", "target": 4096, "prompt_tokens": 4090, "prefill": 1633.4, "decode": 77.5, "needle": true}
+  {"quant": "IQ3_S", "budget": "8.96", "target": 24576, "prompt_tokens": 24528, "prefill": 1463.0, "decode": 67.3, "needle": true}
+=== IQ3_XXS
+  config budget after launch: 8.20
+  patched config to 8.96, starting via strata serve
+  {"quant": "IQ3_XXS", "budget": "8.96", "target": 4096, "prompt_tokens": 4090, "prefill": 1602.1, "decode": 74.8, "needle": true}
+  {"quant": "IQ3_XXS", "budget": "8.96", "target": 24576, "prompt_tokens": 24528, "prefill": 1410.1, "decode": 64.7, "needle": true}
+=== Q2_K_XL
+  config budget after launch: 7.46
+  patched config to 8.96, starting via strata serve
+  NOT READY
+=== IQ2_S
+  config budget after launch: 6.70
+  patched config to 8.96, starting via strata serve
+  NOT READY
+written C:\Users\<user>\Documents\inkling-transplant\strata-fixed-budget.json
