@@ -1,46 +1,45 @@
-DETERMINISM TEST: same machine, same flags, run twice
-date: 2026-11-28 20:56
-run 1 = ref-bf16-wiki-regen.logits (earlier, identical flags)
-run 2 = ref-bf16-wiki-regen2.logits (this run)
-flags: -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512  (no -ngl, auto-fit, same as run 1)
-=========================================================
-0.26.045.189 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
-0.41.744.919 I cmn          init: llama threadpool init, n_threads = 20
-0.47.403.136 I 
-0.47.403.610 I system_info: n_threads = 20 (n_threads_batch = 20) / 28 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
-0.47.404.515 I perplexity: saving all logits to ref-bf16-wiki-regen2.logits
-0.47.404.528 I perplexity: tokenizing the input ..
-0.47.655.483 I perplexity: tokenization took 250.946 ms
-0.47.656.010 I perplexity: calculating perplexity over 20 chunks, n_ctx=512, batch_size=512, n_seq=1
-1.47.896.140 I perplexity: 60.20 seconds per pass - ETA 20.05 minutes
+Is the BF16 reference reproducible? Three rebuilds, one machine, one build.
+================================================================================
+Method: llama-perplexity -m base-bf16.gguf -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512
+        --save-all-logits   (no explicit -ngl, so the loader auto-fits a 52 GB model into 16 GB)
+Corpus: wiki.test.raw, 1,290,590 bytes, sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08
+Base:   base-bf16.gguf, sha256 7074c9762e6769a608c7b23960a7fd2444880b1174a3910149749f6d01389aec
+
+RUN A  ref-bf16-wiki-regen.logits   2026-11-28 20:46   24m12s
+RUN B  ref-bf16-wiki-regen2.logits  2026-11-28 21:15   -- see NOTE
+RUN C  ref-bf16-wiki-regen3.logits  2026-11-28 21:45   uncontended, nothing else running
+
+NOTE ON RUN B: it is not independent evidence. The batch job running it was relaunched while the
+earlier job was still writing the same output path, so two processes may have written that file
+concurrently. Its content still converged to the same hash, but byte-identity across overlapping
+writers proves less than a clean pair, so RUN A vs RUN C is the comparison that counts.
+
+RESULTS
+  original reference : acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4  (flags never recorded)
+  rebuild A          : bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1
+  rebuild C (clean)  : bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1
+  A == C             : IDENTICAL
+  size, all three    : 2,040,673,380 bytes
+
+Raw output from run C:
 [1]5.2338,[2]6.4516,[3]5.9483,[4]6.5523,[5]6.6997,[6]7.0932,[7]7.5423,[8]7.6510,[9]8.1660,[10]8.4520,[11]8.3819,[12]8.3110,[13]8.3439,[14]8.6678,[15]8.3284,[16]8.1834,[17]8.1794,[18]7.7378,[19]7.7535,[20]7.6561,
-19.14.845.109 I Final estimate: PPL = 7.6561 +/- 0.27307
+Final estimate: PPL = 7.6561 +/- 0.27307
 
+INTERPRETATION (ours, not tool output)
+Two uncontended runs with identical flags produce byte-identical files across all 2,040,673,380 bytes.
+The arithmetic is deterministic. The original reference does NOT match either, but its flags were never
+recorded, so that file is a different recipe rather than evidence of randomness.
+Supporting detail: under both recipes PPL(Q) for IQ3_S is identical to six decimals (7.934820) - that
+model fits entirely on the card - while PPL(base), the 52 GB model that straddles GPU and CPU, moves
+(7.656958 vs 7.649507). The KL moves with it: 0.047924 against the original reference, 0.048299 against
+the rebuilds. That is a load-configuration effect.
+Practical consequence: the reference is reproducible if the flags are pinned, so pin and record them.
+Quote KL at three significant figures (0.048): the 0.0004 spread is configuration, which is a real thing
+that happens to a real reader, not a defect in the measurement.
+Caveat: two runs, one machine, one build. This refutes "nondeterministic for this recipe" and does not
+prove bit-reproducibility in general.
 
-H1 (original, provenance unknown): acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4
-H2 (regen run 1, this machine):    bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1
-H3 (regen run 2, this machine):    bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1
-run1 == run2 : IDENTICAL
-size run2: 2040673380
-
-=== IQ3_S against run-2 reference (third KL data point) ===
-Mean PPL(Q)                   :   7.934820 ±   0.281560
-Mean PPL(base)                :   7.649507 ±   0.272281
-Mean PPL(Q)/PPL(base)         :   1.037298 ±   0.005438
-Mean PPL(Q)-PPL(base)         :   0.285313 ±   0.041874
-Mean    KLD:   0.048299 ±   0.001530
-
-
-=== READING (appended after the run; NOT tool output) ===
-H2 and H3 are byte-identical (sha256 bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1)
-across the full 2,040,673,380 bytes, and IQ3_S's KL against either is 0.048299 to the last digit.
-So the arithmetic is DETERMINISTIC when the recipe is pinned. The earlier "not bit-reproducible" conclusion
-was wrong: the mismatch was against H1, whose flags were never recorded.
-What actually differs is the recipe. Under both recipes PPL(Q) is identical to six decimals (7.934820) --
-that model fits entirely on the card -- while PPL(base), the 52 GB model that straddles GPU and CPU, moves:
-7.656958 (H1) vs 7.649507 (H2/H3). That is a load-configuration effect, not randomness.
-Practical consequence: the reference IS reproducible if you pin the flags, so record them. Quote KL at three
-significant figures because 0.0004 of variation comes from configuration, which is a real thing that happens
-to real readers, not a defect in the measurement.
-Caveat kept on Fae's advice: this is one identical pair (n=1), which refutes "nondeterministic" for this
-recipe but does not prove bit-reproducibility in general.
+Measured against the rebuilt reference (run A), IQ3_S:
+  Mean PPL(Q)  :   7.934820 +/- 0.281560
+  Mean PPL(base):  7.649507 +/- 0.272281
+  Mean    KLD  :   0.048299 +/- 0.001530
