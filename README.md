@@ -367,7 +367,10 @@ sha256sum -c SHA256SUMS
 ```
 
 This adds 672 bytes to each header, leaves every tensor offset and tensor-data byte untouched, and
-reproduces all four `SHA256SUMS` hashes byte for byte. You can inspect the resulting header keys on any
+reproduces all four `SHA256SUMS` hashes byte for byte. Verified end to end on `IQ3_S` after
+publication - the two commands above, run from `ista-iq3s.gguf`, produce
+`edee66d1...0812f` at 11,432,725,280 bytes, exactly the entry in `SHA256SUMS`.
+Full output in `rebuild-reproduced.log`. You can inspect the resulting header keys on any
 file with `dump_kv.py <file.gguf>`.
 
 ### Step 8 — verify, three ways

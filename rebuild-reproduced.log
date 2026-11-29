@@ -1,0 +1,50 @@
+Rebuild reproducibility - an independent end-to-end rerun, not a description
+================================================================================
+Date:    2026-11-29
+Machine: rig 1 (i7-14700KF, 64 GB DDR5, RTX 5080)
+Python:  Strata control python
+
+QUESTION
+  The README claims (section 7) that running rebuild.py and then retag_verified.py
+  "reproduces all four SHA256SUMS hashes byte for byte". That claim had no committed
+  output behind it. This is the test.
+
+INPUTS
+  ista-iq3s.gguf      the unmodified ISTA-DASLab GSQ-RCO IQ3_S source
+  sc117_blocks.bin    SC117's 20 abliterated attn_output tensors
+  sc117_plan.json     the tensor plan
+  retag-spec.json     the section 4(b) metadata notice
+
+COMMANDS (exactly as documented)
+  rebuild.py ista-iq3s.gguf <out>/Inkling-2-Mini-Hotwire-IQ3_S.gguf \
+      sc117_blocks.bin sc117_plan.json 4=Q6_K 18=Q6_K 19=Q6_K 20=Q6_K 21=Q6_K 22=Q6_K 23=Q6_K
+  retag_verified.py retag-spec.json          (single-entry spec, IQ3_S only)
+
+OBSERVED
+  rebuild.py:
+    untouched tensors verified identical: 684, mismatches: 0 | REBUILD OK
+    output size 11432724608 bytes
+  retag_verified.py:
+    data region: identical  (11420746752 bytes compared)
+    replaced in place, size 11432724608 -> 11432725280 (+672 header)
+    ALL PASS
+
+  rebuilt+retagged  11432725280 bytes
+                    sha256 edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f
+  shipped (SHA256SUMS)
+                    11432725280 bytes
+                    sha256 edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f
+
+RESULT
+  BYTE-IDENTICAL. The published IQ3_S file is reproducible from the documented inputs
+  and the documented two commands, producing the published hash exactly.
+
+SCOPE OF THIS TEST
+  One of the four builds (IQ3_S), run independently after publication. The other three
+  use the same two commands and the same rule (build-all.log shows 684/684 untouched
+  tensors identical with 0 mismatches for all four; retag-verified.log shows the data
+  region identical and the +672-byte header for all four). Not re-run here.
+
+  Reproducibility depends on the same toolchain: the 20 edited tensors are re-quantised
+  to Q6_K, and a different llama.cpp quantiser build could in principle emit different
+  bytes. Everything else in the file is copied verbatim, never re-quantised.
