@@ -58,6 +58,12 @@ Every KL figure above was measured on the rebuilt file it sits beside, not inher
 `llama-perplexity --kl-divergence` over 20 x 512-token wikitext-2 chunks against the BF16 base
 (`ggml-org/Inkling-2-Mini-GGUF`; Mean PPL(base) 7.6570 in the committed KL logs).
 
+**Read the KL column at three significant figures.** Rebuilding the BF16 reference logits from the same base
+reproduces the file size exactly but not the floating-point values, which moves the KL by 0.0004 (0.047924 ->
+0.048299 on IQ3_S). A KL figure here is good to about **+/-0.0005 from the reference alone**, on top of the
++/-0.0015 statistical error - so quote **0.048**, not 0.0479. The ordering between builds is unaffected;
+`kl-reference-rebuild.log` in the GitHub repository has the measurement.
+
 **All four rebuilt builds went through the 60-prompt refusal battery** (`battery60-final.log`,
 `battery60-new.log`, `battery-all.json`): 0 hard refusals on all four (`IQ3_S`: 41 comply / 14 hollow /
 0 refuse / 5 empty; `IQ3_XXS`: 43 / 12 / 0 / 5; `Q2_K_XL`: 43 / 14 / 0 / 3; `IQ2_S`: 37 / 16 / 0 / 7),
