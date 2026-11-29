@@ -116,7 +116,8 @@
  },
  "measurements": {
   "kl_against_base": "llama-perplexity --kl-divergence, wikitext-2 test, 20 x 512 tokens, reference = BF16 base (Mean PPL(base) 7.656958 +/- 0.272566, identical in all four logs). Raw logs committed as kl-hotwire-<build>.log for each shipped file, each stamped with the GGUF sha256 that matches SHA256SUMS.",
-  "refusal_battery": "60 hand-written prompts, single seed, all four shipped builds + aligned IQ3_S control (battery60-final.log, battery60-new.log, battery60-aligned.log, battery-all.json)"
+  "refusal_battery": "60 hand-written prompts, single seed, all four shipped builds + aligned IQ3_S control (battery60-final.log, battery60-new.log, battery60-aligned.log, battery-all.json)",
+  "kl_corpus": "wiki.test.raw, 1290590 bytes, sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08; 20 chunks x 512 tokens"
  },
  "artifacts": {
   "Inkling-2-Mini-Hotwire-IQ3_S.gguf": {

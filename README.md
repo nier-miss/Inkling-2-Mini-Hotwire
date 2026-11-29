@@ -561,7 +561,7 @@ independent check that the files on disk are the published bytes.
 same 20 x 512 chunking, but with the layer split left to the loader instead of pinned - produced an
 **identical file size** (2,040,673,380 B) and an **identical `PPL(Q)` for IQ3_S to six decimals**, but a
 different `PPL(base)`: 7.649507 against 7.656958, moving the KL from 0.047924 to 0.048299
-(`kl-reference-rebuild.log`).
+(`kl-reference-rebuild.log`). The corpus is anchored too: `wiki.test.raw` is 1290590 bytes, sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08` — if that file changes, every KL figure here moves.
 
 The identical `PPL(Q)` is the informative part: general floating-point nondeterminism would perturb that too.
 It did not move, while the 52 GB base - the model that straddles GPU and CPU - did. That points to a
