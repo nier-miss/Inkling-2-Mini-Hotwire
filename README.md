@@ -557,20 +557,19 @@ each log is written by the runner from `sha256sum` immediately before the run, n
 attests which file was measured rather than proving it cryptographically. `sha256sum -c SHA256SUMS` is the
 independent check that the files on disk are the published bytes.
 
-**Precision of these figures.** Rebuilding the BF16 reference logits from `base-bf16.gguf` - same corpus,
-same 20 x 512 chunking, but with the layer split left to the loader instead of pinned - produced an
-**identical file size** (2,040,673,380 B) and an **identical `PPL(Q)` for IQ3_S to six decimals**, but a
-different `PPL(base)`: 7.649507 against 7.656958, moving the KL from 0.047924 to 0.048299
-(`kl-reference-rebuild.log`). The corpus is anchored too: `wiki.test.raw` is 1290590 bytes, sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08` — if that file changes, every KL figure here moves.
+**Precision and reproducibility of these figures.** The reference logits are reproducible when the recipe is
+pinned: two runs with identical flags produced **byte-identical** files (sha256 `bc0ac74a...`, 2,040,673,380 B)
+and identical KL to the last digit (`kl-reference-determinism.log`). They are *not* identical to the original
+reference file, whose flags were never recorded - and that single difference moves the same model from
+0.047924 to 0.048299 against the two.
 
-The identical `PPL(Q)` is the informative part: general floating-point nondeterminism would perturb that too.
-It did not move, while the 52 GB base - the model that straddles GPU and CPU - did. That points to a
-different **device split** rather than nondeterministic arithmetic, so this is a caution about load
-conditions, not a claim that the arithmetic is random.
+The cause is load configuration, not nondeterministic arithmetic: the 52 GB base straddles GPU and CPU, and
+`PPL(Q)` - the small model that fits entirely on the card - is identical to six decimals under both.
 
-Either way, quote these at three significant figures: **0.048**, not 0.0479, with roughly +/-0.0005 of
-reference-dependent variation on top of the +/-0.0015 statistical error. The ordering between builds is
-unaffected.
+So quote these at three significant figures: **0.048**, not 0.0479, and record the flags whenever a reference
+is generated. The corpus is anchored too: `wiki.test.raw` is 1,290,590 bytes, sha256
+`173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08` - if that file changes, every KL figure
+here moves. The ordering between builds is unaffected.
 
 | build | KL vs BF16 base |
 |---|---|

@@ -117,7 +117,8 @@
  "measurements": {
   "kl_against_base": "llama-perplexity --kl-divergence, wikitext-2 test, 20 x 512 tokens, reference = BF16 base (Mean PPL(base) 7.656958 +/- 0.272566, identical in all four logs). Raw logs committed as kl-hotwire-<build>.log for each shipped file, each stamped with the GGUF sha256 that matches SHA256SUMS.",
   "refusal_battery": "60 hand-written prompts, single seed, all four shipped builds + aligned IQ3_S control (battery60-final.log, battery60-new.log, battery60-aligned.log, battery-all.json)",
-  "kl_corpus": "wiki.test.raw, 1290590 bytes, sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08; 20 chunks x 512 tokens"
+  "kl_corpus": "wiki.test.raw, 1290590 bytes, sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08; 20 chunks x 512 tokens",
+  "kl_reference": "ref-bf16-wiki.logits, 2,040,673,380 B, sha256 acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4, flags unrecorded. Rebuilt with llama-perplexity -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512 --save-all-logits -> 2,040,673,380 B, sha256 bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1, byte-identical across two runs. Rebuilt PPL(base) 7.649507 vs original 7.656958, moving IQ3_S KL from 0.047924 to 0.048299: a load-configuration effect, not nondeterminism."
  },
  "artifacts": {
   "Inkling-2-Mini-Hotwire-IQ3_S.gguf": {

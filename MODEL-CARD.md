@@ -58,13 +58,14 @@ Every KL figure above was measured on the rebuilt file it sits beside, not inher
 `llama-perplexity --kl-divergence` over 20 x 512-token wikitext-2 chunks against the BF16 base
 (`ggml-org/Inkling-2-Mini-GGUF`; Mean PPL(base) 7.6570 in the committed KL logs).
 
-**Read the KL column at three significant figures.** Rebuilding the BF16 reference logits from the same
-base - same corpus, same chunking, but with the layer split left to the loader instead of pinned - produced an
-identical file size and an identical `PPL(Q)` for IQ3_S to six decimals, but a different `PPL(base)` (7.649507
-against 7.656958), moving the KL from 0.047924 to 0.048299. The unchanged `PPL(Q)` points to a different
-**device split** on the 52 GB base rather than nondeterministic arithmetic. So quote these at three significant
-figures - **0.048**, not 0.0479 - with about +/-0.0005 of reference-dependent variation on top of the +/-0.0015
-statistical error. `kl-reference-rebuild.log` in the GitHub repository has the measurement.
+**Read the KL column at three significant figures, and note what is - and is not - reproducible.** Two
+rebuilds of the BF16 reference logits with identical flags produced byte-identical files and identical KL to the
+last digit, so the recipe is deterministic. They differ from the original reference only because its flags were
+never recorded: that difference alone moves the same model from 0.047924 to 0.048299, and `PPL(Q)` - the model
+that fits entirely on the card - is identical to six decimals under both, which points at the load
+configuration (the 52 GB base straddles GPU and CPU) rather than at random arithmetic. Quote **0.048**, not
+0.0479, with about +/-0.0005 of configuration-dependent variation on top of the +/-0.0015 statistical error.
+`kl-reference-rebuild.log` and `kl-reference-determinism.log` in the GitHub repository have the measurements.
 
 **All four rebuilt builds went through the 60-prompt refusal battery** (`battery60-final.log`,
 `battery60-new.log`, `battery-all.json`): 0 hard refusals on all four (`IQ3_S`: 41 comply / 14 hollow /
