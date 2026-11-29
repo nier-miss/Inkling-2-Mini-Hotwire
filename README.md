@@ -920,6 +920,10 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `weightspace-null.log` | output of `weightspace_null.py`: quantisation-noise sigma-1 on the unedited tensors, and the 12.9x signal/noise ratio |
 | `gguf-radar-scan.json` | machine-readable scan of all five shipped files (gguf-radar 0.1.3): overlay=0, template risk=0 |
 | `gguf-radar-scan.log` | the same scan, console output |
+| `rebuild-reproduced.log` | the `IQ3_S` rebuild that reproduces its published hash |
+| `rebuild-all4.log` | the other three, same two commands, all matching `SHA256SUMS` |
+| `rebuild_all4.py` | the driver for that run, so it can be repeated |
+| `assets/flare_order.json` | where the 20 edited tensors sit in `IQ3_S`: directory index, byte offset, dims, type |
 | `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
 | `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |
