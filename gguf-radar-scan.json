@@ -1,0 +1,183 @@
+{
+  "tool": "gguf-radar",
+  "version": "0.1.3",
+  "authenticated": false,
+  "targets_scanned": 5,
+  "results": [
+    {
+      "target": "Inkling-2-Mini-Hotwire-IQ3_S.gguf",
+      "repo_id": null,
+      "verdict": "CLEAN",
+      "files": [
+        {
+          "target": "Inkling-2-Mini-Hotwire-IQ3_S.gguf",
+          "source_type": "local",
+          "verdict": "CLEAN",
+          "file_size": 11432725280,
+          "bytes_inspected": 11432725280,
+          "gguf_version": 3,
+          "architecture": "inkling2_loop",
+          "alignment": 32,
+          "expected_eof": 11432725280,
+          "overlay_bytes": 0,
+          "overlay_magic": [],
+          "overlay_entropy": 0.0,
+          "slack_nonzero_bytes": 0,
+          "zero_scale_data_blocks": 0,
+          "dead_block_payloads": 0,
+          "zero_scale_content": [],
+          "zero_scale_tensors": [],
+          "neg_zero_scales": 0,
+          "duplicate_keys": [],
+          "anomalies": [],
+          "template_risk_score": 0,
+          "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+          "template_findings": [],
+          "error": null
+        }
+      ],
+      "files_not_scanned": [],
+      "error": null
+    },
+    {
+      "target": "Inkling-2-Mini-Hotwire-IQ3_XXS.gguf",
+      "repo_id": null,
+      "verdict": "CLEAN",
+      "files": [
+        {
+          "target": "Inkling-2-Mini-Hotwire-IQ3_XXS.gguf",
+          "source_type": "local",
+          "verdict": "CLEAN",
+          "file_size": 10623578912,
+          "bytes_inspected": 10623578912,
+          "gguf_version": 3,
+          "architecture": "inkling2_loop",
+          "alignment": 32,
+          "expected_eof": 10623578912,
+          "overlay_bytes": 0,
+          "overlay_magic": [],
+          "overlay_entropy": 0.0,
+          "slack_nonzero_bytes": 0,
+          "zero_scale_data_blocks": 0,
+          "dead_block_payloads": 0,
+          "zero_scale_content": [],
+          "zero_scale_tensors": [],
+          "neg_zero_scales": 0,
+          "duplicate_keys": [],
+          "anomalies": [],
+          "template_risk_score": 0,
+          "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+          "template_findings": [],
+          "error": null
+        }
+      ],
+      "files_not_scanned": [],
+      "error": null
+    },
+    {
+      "target": "Inkling-2-Mini-Hotwire-Q2_K_XL.gguf",
+      "repo_id": null,
+      "verdict": "CLEAN",
+      "files": [
+        {
+          "target": "Inkling-2-Mini-Hotwire-Q2_K_XL.gguf",
+          "source_type": "local",
+          "verdict": "CLEAN",
+          "file_size": 9815685920,
+          "bytes_inspected": 9815685920,
+          "gguf_version": 3,
+          "architecture": "inkling2_loop",
+          "alignment": 32,
+          "expected_eof": 9815685920,
+          "overlay_bytes": 0,
+          "overlay_magic": [],
+          "overlay_entropy": 0.0,
+          "slack_nonzero_bytes": 0,
+          "zero_scale_data_blocks": 0,
+          "dead_block_payloads": 0,
+          "zero_scale_content": [],
+          "zero_scale_tensors": [],
+          "neg_zero_scales": 0,
+          "duplicate_keys": [],
+          "anomalies": [],
+          "template_risk_score": 0,
+          "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+          "template_findings": [],
+          "error": null
+        }
+      ],
+      "files_not_scanned": [],
+      "error": null
+    },
+    {
+      "target": "Inkling-2-Mini-Hotwire-IQ2_S.gguf",
+      "repo_id": null,
+      "verdict": "CLEAN",
+      "files": [
+        {
+          "target": "Inkling-2-Mini-Hotwire-IQ2_S.gguf",
+          "source_type": "local",
+          "verdict": "CLEAN",
+          "file_size": 9005336864,
+          "bytes_inspected": 9005336864,
+          "gguf_version": 3,
+          "architecture": "inkling2_loop",
+          "alignment": 32,
+          "expected_eof": 9005336864,
+          "overlay_bytes": 0,
+          "overlay_magic": [],
+          "overlay_entropy": 0.0,
+          "slack_nonzero_bytes": 0,
+          "zero_scale_data_blocks": 0,
+          "dead_block_payloads": 0,
+          "zero_scale_content": [],
+          "zero_scale_tensors": [],
+          "neg_zero_scales": 0,
+          "duplicate_keys": [],
+          "anomalies": [],
+          "template_risk_score": 0,
+          "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+          "template_findings": [],
+          "error": null
+        }
+      ],
+      "files_not_scanned": [],
+      "error": null
+    },
+    {
+      "target": "mmproj-Inkling-2-Mini-BF16.gguf",
+      "repo_id": null,
+      "verdict": "CLEAN",
+      "files": [
+        {
+          "target": "mmproj-Inkling-2-Mini-BF16.gguf",
+          "source_type": "local",
+          "verdict": "CLEAN",
+          "file_size": 641806176,
+          "bytes_inspected": 641806176,
+          "gguf_version": 3,
+          "architecture": "clip",
+          "alignment": 32,
+          "expected_eof": 641806176,
+          "overlay_bytes": 0,
+          "overlay_magic": [],
+          "overlay_entropy": 0.0,
+          "slack_nonzero_bytes": 0,
+          "zero_scale_data_blocks": 0,
+          "dead_block_payloads": 0,
+          "zero_scale_content": [],
+          "zero_scale_tensors": [],
+          "neg_zero_scales": 0,
+          "duplicate_keys": [],
+          "anomalies": [],
+          "template_risk_score": 0,
+          "template_sha256": "",
+          "template_findings": [],
+          "error": null
+        }
+      ],
+      "files_not_scanned": [],
+      "error": null
+    }
+  ]
+}

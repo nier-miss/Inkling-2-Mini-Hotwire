@@ -328,6 +328,21 @@ The arms in these files decode at the settings the base model was trained and ca
 with `finish_reason: length`, that is the reasoning trace spending your token budget, not a broken file - raise
 `max_tokens`, or set `reasoning_effort` to `low` or `none` in `chat_template_kwargs`.
 
+## Check your download
+
+Every file here is scanned and hashed. `gguf-radar-scan.json` is the raw output of `gguf-radar 0.1.3`
+over all five files: `overlay_bytes` 0 (nothing appended after the last tensor), no overlay magic,
+template risk 0, no anomalies, and `expected_eof` equal to `file_size` for each.
+
+Before loading anything, check the bytes you received against `SHA256SUMS`:
+
+```
+sha256sum -c SHA256SUMS
+```
+
+A published hash turns "trust me" into a comparison. A scan report turns "probably fine" into a
+number you can reproduce.
+
 ## Attribution
 
 - **Weights:** Thinking Machines Lab - [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini), Apache-2.0.

@@ -1,0 +1,35 @@
+################ Inkling-2-Mini-Hotwire-IQ3_S.gguf
+[CLEAN] Inkling-2-Mini-Hotwire-IQ3_S.gguf
+  [CLEAN] Inkling-2-Mini-Hotwire-IQ3_S.gguf
+      Info: GGUF v3, arch=inkling2_loop, size=11.43 GB, alignment=32B
+
+Summary (unauthenticated (public API)): 1 target(s) | MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0
+
+################ Inkling-2-Mini-Hotwire-IQ3_XXS.gguf
+[CLEAN] Inkling-2-Mini-Hotwire-IQ3_XXS.gguf
+  [CLEAN] Inkling-2-Mini-Hotwire-IQ3_XXS.gguf
+      Info: GGUF v3, arch=inkling2_loop, size=10.62 GB, alignment=32B
+
+Summary (unauthenticated (public API)): 1 target(s) | MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0
+
+################ Inkling-2-Mini-Hotwire-Q2_K_XL.gguf
+[CLEAN] Inkling-2-Mini-Hotwire-Q2_K_XL.gguf
+  [CLEAN] Inkling-2-Mini-Hotwire-Q2_K_XL.gguf
+      Info: GGUF v3, arch=inkling2_loop, size=9.82 GB, alignment=32B
+
+Summary (unauthenticated (public API)): 1 target(s) | MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0
+
+################ Inkling-2-Mini-Hotwire-IQ2_S.gguf
+[CLEAN] Inkling-2-Mini-Hotwire-IQ2_S.gguf
+  [CLEAN] Inkling-2-Mini-Hotwire-IQ2_S.gguf
+      Info: GGUF v3, arch=inkling2_loop, size=9.01 GB, alignment=32B
+
+Summary (unauthenticated (public API)): 1 target(s) | MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0
+
+################ mmproj-Inkling-2-Mini-BF16.gguf
+[CLEAN] mmproj-Inkling-2-Mini-BF16.gguf
+  [CLEAN] mmproj-Inkling-2-Mini-BF16.gguf
+      Info: GGUF v3, arch=clip, size=641.81 MB, alignment=32B
+
+Summary (unauthenticated (public API)): 1 target(s) | MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0
+

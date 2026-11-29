@@ -164,6 +164,48 @@ Three consequences drive the method:
 
 ---
 
+## 3b. Security: the files are checkable
+
+A malicious GGUF hides a payload *after* the last tensor, where llama.cpp and LM Studio stop
+reading, and rewrites the chat template so the model asks its own runtime to execute it. The model
+loads normally and answers normally. In late November 2026 five public repositories did exactly
+this, including an uncensored Inkling-2-Mini pack with 458 downloads.
+
+Nothing about that is detectable by antivirus, and nothing about it is specific to this model. What
+makes it stoppable is publishing things a downloader can check:
+
+**Scan before you load, with the same tool, and expect the same zeros.**
+
+```
+pip install gguf-radar
+gguf-radar scan Inkling-2-Mini-Hotwire-IQ3_S.gguf
+```
+
+All five shipped files, scanned with gguf-radar 0.1.3 — full machine-readable output in
+`gguf-radar-scan.json`, console output in `gguf-radar-scan.log`:
+
+| file | verdict | bytes inspected | overlay bytes | overlay magic | template risk | anomalies |
+|---|---|---|---|---|---|---|
+| IQ3_S | CLEAN | 11,432,725,280 | 0 | none | 0 | none |
+| IQ3_XXS | CLEAN | 10,623,578,912 | 0 | none | 0 | none |
+| Q2_K_XL | CLEAN | 9,815,685,920 | 0 | none | 0 | none |
+| IQ2_S | CLEAN | 9,005,336,864 | 0 | none | 0 | none |
+| mmproj BF16 | CLEAN | 641,806,176 | 0 | none | 0 | none |
+
+For every file `expected_eof` equals `file_size` exactly: the file ends where the last tensor ends.
+`overlay_bytes` is what a payload appended after the last tensor would count as. It is zero.
+
+**Then check the bytes you actually got.** `SHA256SUMS` lists all five files. If your hash matches,
+you have the same file that was scanned above — not a file that happens to have the same name.
+
+```
+sha256sum -c SHA256SUMS
+```
+
+Two calls to make about this, and they are the reason it costs nothing to be safe: a published hash
+turns "trust me" into a comparison, and a scan report turns "it's probably fine" into a number
+someone else can reproduce.
+
 ## 4. What an abliteration is, for this model
 
 SC117's edit touches `blk.{4..23}.attn_output.weight` only — one attention output projection per abliterated
@@ -865,6 +907,8 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `reference-identity.txt` | full 64-char sha256 of every reference logits file, plus `cmp` results for both pairs |
 | `fidelity-direct.log` | output of `fidelity_direct.py`: per-build cosine and relative error |
 | `weightspace-null.log` | output of `weightspace_null.py`: quantisation-noise sigma-1 on the unedited tensors, and the 12.9x signal/noise ratio |
+| `gguf-radar-scan.json` | machine-readable scan of all five shipped files (gguf-radar 0.1.3): overlay=0, template risk=0 |
+| `gguf-radar-scan.log` | the same scan, console output |
 | `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
 | `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |
