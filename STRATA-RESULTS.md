@@ -207,7 +207,7 @@ mechanism has not been isolated. Compare runs within one table, never across the
 
 **What this means for choosing a file.** In Strata at a fixed budget, smaller costs you nothing in
 decode and buys you prompt speed. The reason to pick IQ3_S over IQ2_S is therefore the quality
-figure - KL 0.0479 against 0.1382 - not throughput.
+figure - KL 0.048 against 0.138 - not throughput.
 
 ## Caveats a reader should weigh
 

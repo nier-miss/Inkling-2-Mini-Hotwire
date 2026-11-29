@@ -179,7 +179,7 @@ Note a ~6% start-path offset between the two tables: `strata serve --profile` si
 1,652.2 -> 1,550.8 prefill; cause not isolated). Compare rows *within* one table, not across them.
 Within the fixed-budget table, decode is flat within 2.1% across a build 21% smaller (`IQ2_S` vs
 `IQ3_S`) and prefill *improves* 9.3% as the file shrinks. **Choose IQ3_S over IQ2_S for its KL
-(0.0479 against 0.1382), not for speed.**
+(0.048 against 0.138), not for speed.**
 
 **If you run these at 128k, set `--kv fp8`.** Strata's default fp16 KV overflows a 16 GB card past
 ~72k tokens (`71936 VRAM + 59136 host`) and offloads the tail to system RAM, which collapses decode
