@@ -1,0 +1,27 @@
+build        mean cos  min cos    worst mean rel err
+IQ3_S         0.99995  0.99993 blk.21(Q6_K)     1.3717%
+Q2_K_XL       0.99994  0.99993 blk.21(Q6_K)     1.5181%
+IQ3_XXS       0.99994  0.99993 blk.21(Q6_K)     1.5181%
+IQ2_S         0.99994  0.99993 blk.21(Q6_K)     1.5181%
+
+per-layer, IQ2_S (the lowest-precision source):
+  blk.4   Q6_K    cos 0.99994   rel err 1.5186%
+  blk.5   Q6_K    cos 0.99994   rel err 1.5189%
+  blk.6   Q6_K    cos 0.99993   rel err 1.5194%
+  blk.7   Q6_K    cos 0.99994   rel err 1.5149%
+  blk.8   Q6_K    cos 0.99994   rel err 1.5121%
+  blk.9   Q6_K    cos 0.99994   rel err 1.5107%
+  blk.10  Q6_K    cos 0.99994   rel err 1.5153%
+  blk.11  Q6_K    cos 0.99994   rel err 1.5124%
+  blk.12  Q6_K    cos 0.99994   rel err 1.5164%
+  blk.13  Q6_K    cos 0.99994   rel err 1.5138%
+  blk.14  Q6_K    cos 0.99994   rel err 1.5127%
+  blk.15  Q6_K    cos 0.99994   rel err 1.5135%
+  blk.16  Q6_K    cos 0.99994   rel err 1.5225%
+  blk.17  Q6_K    cos 0.99993   rel err 1.5257%
+  blk.18  Q6_K    cos 0.99993   rel err 1.5183%
+  blk.19  Q6_K    cos 0.99994   rel err 1.5152%
+  blk.20  Q6_K    cos 0.99994   rel err 1.5249%
+  blk.21  Q6_K    cos 0.99993   rel err 1.5314%
+  blk.22  Q6_K    cos 0.99993   rel err 1.5273%
+  blk.23  Q6_K    cos 0.99994   rel err 1.5179%

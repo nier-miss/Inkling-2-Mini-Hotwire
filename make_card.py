@@ -114,6 +114,9 @@ for name, fn, size, bpw, kl, ref, note, t in rows:
 head += "\n" + '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/stats-dark.svg">\n  <img alt="Key measurements" src="https://huggingface.co/nier-miss/Inkling-2-Mini-Hotwire/resolve/main/assets/stats-light.svg">\n</picture>\n'
 
 body = """
+\\* All four KL figures are printed at four decimal places because that is how they were measured
+against the original reference. The fourth decimal is not significant across reference configurations
+(spread 0.0004) or statistically (+/-0.0015) - read them at three significant figures, e.g. 0.048.
 \\* bpw is total bits over 26.07e9 parameters - the same basis ISTA-DASLab state on their card, which
 excludes the BF16 token embedding (0.46B, held in system RAM by llama.cpp). The model has 26.4B parameters in
 total; on a 26.4B basis these figures are about 1% lower.
@@ -125,7 +128,7 @@ Every KL figure above was measured on the rebuilt file it sits beside, not inher
 **Read the KL column at three significant figures.** The reference logits are deterministic within a
 configuration and different between configurations - both tested twice over. Two runs of the same command
 produced byte-identical files in each of two configurations (auto-fit, and pinned `-ngl 8 -t 20`), and the two
-configurations do not match each other, so the GPU/CPU layer split is the variable. The same model measures
+configurations do not match each other, so the launch configuration is the variable - and the GPU/CPU layer split is the likely mechanism (pinned differs from auto-fit in both `-ngl` and `-t`, so the two knobs were not separated). The same model measures
 0.047924 against the original reference, 0.048299 against an auto-fit rebuild and 0.048134 against a pinned one:
 a spread of 0.000375. Hence **0.048** at three significant figures, with about +/-0.0005 of configuration-dependent variation on
 top of the +/-0.0015 statistical error. `kl-reference-rebuild.log`, `kl-reference-determinism.log` and

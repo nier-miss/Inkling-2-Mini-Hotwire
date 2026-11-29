@@ -1,0 +1,27 @@
+Reference logits identity - tool output, not hand-typed
+Generated: 2026-11-28 23:23  llama.cpp b12803 (fingerprint 22356b5bc44c4235b341e077ee03fdd81d51c69ef0ad109afaad60766b9d28a8)
+Corpus: wiki.test.raw sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08
+Base:   base-bf16.gguf sha256 7074c9762e6769a608c7b23960a7fd2444880b1174a3910149749f6d01389aec
+=========================================================================
+
+--- full sha256 of every reference logits file ---
+acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4 *ref-bf16-wiki.logits
+bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1 *ref-bf16-wiki-regen.logits
+bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1 *ref-bf16-wiki-regen3.logits
+2d8a8e174939e68320bd02be432906660e7f52aa6b952c5342cb4c5f2f3cd3a3 *ref-bf16-wiki-pin1.logits
+2d8a8e174939e68320bd02be432906660e7f52aa6b952c5342cb4c5f2f3cd3a3 *ref-bf16-wiki-pin2.logits
+
+--- sizes ---
+2040673380 ref-bf16-wiki.logits
+2040673380 ref-bf16-wiki-regen.logits
+2040673380 ref-bf16-wiki-regen3.logits
+2040673380 ref-bf16-wiki-pin1.logits
+2040673380 ref-bf16-wiki-pin2.logits
+
+--- byte comparisons (cmp; empty output = identical) ---
+A vs C   (auto-fit pair):   IDENTICAL (0 differing bytes)
+P1 vs P2 (pinned pair):     IDENTICAL (0 differing bytes)
+P1 vs A  (pinned vs autofit):ref-bf16-wiki-pin1.logits ref-bf16-wiki-regen.logits differ: byte 40985, line 136
+ differs (as expected)
+P1 vs H1 (pinned vs orig):  ref-bf16-wiki-pin1.logits ref-bf16-wiki.logits differ: byte 40985, line 136
+ differs (as expected)

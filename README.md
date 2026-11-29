@@ -562,8 +562,8 @@ configuration** and **different between configurations** - both now tested, twic
 
 Two runs of the same command produced byte-identical files, in two separate configurations: the auto-fit pair
 (`bc0ac74a...`, runs A and C) and the pinned `-ngl 8 -t 20` pair (`2d8a8e17...`, runs P1 and P2). Pinning
-changes the result - the pinned pair does not match the auto-fit pair - so the layer split is a real variable,
-not noise.
+changes the result - the pinned pair does not match the auto-fit pair - so the launch configuration is a real variable,
+not noise - and the GPU/CPU layer split is the likely mechanism (pinned differs from auto-fit in both `-ngl` and `-t`, so the two knobs were not separated).
 
 Three configurations, three references, one model:
 
@@ -860,6 +860,11 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `spotcheck.py`, `vision_test.py` | hand-read refusal spot-check script (raw completions omitted from git) and vision compatibility check |
 | `kl-hotwire-*.log` | post-rebuild KL logs for the four **shipped** files; each stamped with its GGUF's SHA-256 |
 | `kl-reference-rebuild.log` | rebuild of the BF16 reference logits, and the measurement showing KL moves ±0.0005 with it |
+| `kl-reference-determinism.log` | two identical-flag auto-fit rebuilds, byte-identical (runs A and C) |
+| `kl-reference-pinned.log` | the pinned pair (`-ngl 8 -t 20`), byte-identical, and the KL it produces |
+| `reference-identity.txt` | full 64-char sha256 of every reference logits file, plus `cmp` results for both pairs |
+| `fidelity-direct.log` | output of `fidelity_direct.py`: per-build cosine and relative error |
+| `weightspace-null.log` | output of `weightspace_null.py`: quantisation-noise sigma-1 on the unedited tensors, and the 12.9x signal/noise ratio |
 | `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
 | `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |

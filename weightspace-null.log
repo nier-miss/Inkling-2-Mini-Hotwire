@@ -1,0 +1,20 @@
+tensor                         sigma1     sigma2    s2/s1
+-- NULL: quantisation noise on unedited tensors --------------------
+blk.0.attn_output.weight       0.0529     0.0435   0.8231  (ISTA quant noise)
+                               0.0361     0.0357   0.9902  (SC117 Q6_K noise)
+blk.1.attn_output.weight       0.0441     0.0439   0.9957  (ISTA quant noise)
+                               0.0361     0.0359   0.9950  (SC117 Q6_K noise)
+blk.2.attn_output.weight       0.0932     0.0926   0.9935  (ISTA quant noise)
+                               0.0387     0.0378   0.9772  (SC117 Q6_K noise)
+blk.3.attn_output.weight       0.2490     0.2189   0.8790  (ISTA quant noise)
+                               0.0377     0.0369   0.9771  (SC117 Q6_K noise)
+noise floor sigma1: mean 0.0735  max 0.2490
+
+-- SIGNAL: the edit on ablated tensors -----------------------------
+blk.4.attn_output.weight       3.7265     0.0999   0.0268  (edit, blk.4)
+blk.5.attn_output.weight       4.0335     0.0413   0.0102  (edit, blk.5)
+blk.6.attn_output.weight       2.6009     0.0478   0.0184  (edit, blk.6)
+blk.7.attn_output.weight       2.5071     0.0620   0.0247  (edit, blk.7)
+edit sigma1: mean 3.2170
+
+SIGNAL / NOISE floor = 12.9x
