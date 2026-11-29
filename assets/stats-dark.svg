@@ -16,7 +16,7 @@
         font-size="12">684 byte-identical</text>
   <rect x="612" y="24" width="282" height="132" rx="12" fill="#161b22" stroke="#30363d"/>
   <text x="634" y="80" fill="#e6edf3" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
-        font-size="32" font-weight="700">0.0479</text>
+        font-size="32" font-weight="700">0.048</text>
   <text x="634" y="106" fill="#8b949e" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
         font-size="14">KL vs BF16 base</text>
   <text x="634" y="131" fill="#8b949e" font-family="ui-monospace,monospace"

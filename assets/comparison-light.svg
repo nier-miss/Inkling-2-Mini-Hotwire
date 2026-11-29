@@ -7,23 +7,23 @@
   <text x="48" y="114" fill="#1f2328" font-family="ui-monospace,monospace" font-size="13" font-weight="600">IQ3_S</text>
   <text x="48" y="130" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">11.43 GB</text>
   <rect x="172" y="102" width="316" height="22" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="0.8"/>
-  <rect x="172" y="102" width="100.9" height="22" rx="4" fill="#1a7f37" opacity="0.9"/>
-  <text x="500" y="118" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.0479</text>
+  <rect x="172" y="102" width="101.1" height="22" rx="4" fill="#1a7f37" opacity="0.9"/>
+  <text x="500" y="118" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.048</text>
   <text x="48" y="162" fill="#1f2328" font-family="ui-monospace,monospace" font-size="13" font-weight="600">IQ3_XXS</text>
   <text x="48" y="178" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">10.62 GB</text>
   <rect x="172" y="150" width="316" height="22" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="0.8"/>
-  <rect x="172" y="150" width="134.4" height="22" rx="4" fill="#0969da" opacity="0.9"/>
-  <text x="500" y="166" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.0638</text>
+  <rect x="172" y="150" width="134.8" height="22" rx="4" fill="#0969da" opacity="0.9"/>
+  <text x="500" y="166" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.064</text>
   <text x="48" y="210" fill="#1f2328" font-family="ui-monospace,monospace" font-size="13" font-weight="600">Q2_K_XL</text>
   <text x="48" y="226" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">9.82 GB</text>
   <rect x="172" y="198" width="316" height="22" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="0.8"/>
-  <rect x="172" y="198" width="198.7" height="22" rx="4" fill="#d9480f" opacity="0.9"/>
-  <text x="500" y="214" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.0943</text>
+  <rect x="172" y="198" width="198.0" height="22" rx="4" fill="#d9480f" opacity="0.9"/>
+  <text x="500" y="214" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.094</text>
   <text x="48" y="258" fill="#1f2328" font-family="ui-monospace,monospace" font-size="13" font-weight="600">IQ2_S</text>
   <text x="48" y="274" fill="#59636e" font-family="ui-monospace,monospace" font-size="11">9.01 GB</text>
   <rect x="172" y="246" width="316" height="22" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="0.8"/>
-  <rect x="172" y="246" width="291.1" height="22" rx="4" fill="#c92a2a" opacity="0.9"/>
-  <text x="500" y="262" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.1382</text>
+  <rect x="172" y="246" width="290.7" height="22" rx="4" fill="#c92a2a" opacity="0.9"/>
+  <text x="500" y="262" fill="#1f2328" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">0.138</text>
   <text x="632" y="48" fill="#1f2328" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">128k decode &#183; llama.cpp vs Strata fp16 / fp8 KV</text>
   <text x="632" y="68" fill="#59636e" font-family="ui-monospace,monospace" font-size="11.5">IQ3_S on RTX 5080 16 GB &#183; --kv fp8 removes the 72k cliff</text>
   <line x1="674" y1="250.0" x2="1140" y2="250.0" stroke="#d0d7de" stroke-width="1" opacity="0.6"/>

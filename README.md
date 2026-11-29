@@ -575,7 +575,7 @@ Three configurations, three references, one model:
 
 All four files are 2,040,673,380 bytes with an identical 32-byte `_logits_` header. Same model, same corpus,
 same binary - the KL spans 0.000375 across the three. That is why these are quoted at three significant
-figures: **0.048**, not 0.0479, and why the exact flags and toolchain are recorded below. The ordering between
+figures: **0.048**, which is why the exact flags and toolchain are recorded below. The ordering between
 builds is unaffected.
 
 | build | KL vs BF16 base |

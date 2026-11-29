@@ -63,7 +63,7 @@ configuration and different between configurations - both tested twice over. Two
 produced byte-identical files in each of two configurations (auto-fit, and pinned `-ngl 8 -t 20`), and the two
 configurations do not match each other, so the GPU/CPU layer split is the variable. The same model measures
 0.047924 against the original reference, 0.048299 against an auto-fit rebuild and 0.048134 against a pinned one:
-a spread of 0.000375. Hence **0.048**, not 0.0479, with about +/-0.0005 of configuration-dependent variation on
+a spread of 0.000375. Hence **0.048** at three significant figures, with about +/-0.0005 of configuration-dependent variation on
 top of the +/-0.0015 statistical error. `kl-reference-rebuild.log`, `kl-reference-determinism.log` and
 `kl-reference-pinned.log` in the GitHub repository have the measurements.
 

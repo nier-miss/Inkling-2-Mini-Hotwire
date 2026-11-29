@@ -79,7 +79,7 @@ def stats(t, tag):
     tiles = [
         ("4 + vision", "GGUF builds + mmproj", "9.0 - 11.4 GB + 0.64 GB"),
         ("20 / 704", "tensors replaced", "684 byte-identical"),
-        ("0.0479", "KL vs BF16 base", "IQ3_S, wikitext"),
+        ("0.048", "KL vs BF16 base", "IQ3_S, wikitext"),
         ("0 / 60", "hard refusals", "all 4 builds (ctrl 2/60)"),
     ]
     x0, gap, w = 24, 12, 282
@@ -118,10 +118,10 @@ def comparison(t, tag):
     ]
     # Left horizontal bars
     builds = [
-        ("IQ3_S",   "11.43 GB", 0.0479, t["ok"]),
-        ("IQ3_XXS", "10.62 GB", 0.0638, t["cool"]),
-        ("Q2_K_XL", " 9.82 GB", 0.0943, t["hot"]),
-        ("IQ2_S",   " 9.01 GB", 0.1382, t["hot2"]),
+        ("IQ3_S",   "11.43 GB", 0.048,  t["ok"]),
+        ("IQ3_XXS", "10.62 GB", 0.064,  t["cool"]),
+        ("Q2_K_XL", " 9.82 GB", 0.094,  t["hot"]),
+        ("IQ2_S",   " 9.01 GB", 0.138,  t["hot2"]),
     ]
     bx0, bw_max, max_kl = 172, 316, 0.15
     for i, (name, sz, kl, col) in enumerate(builds):
@@ -131,7 +131,7 @@ def comparison(t, tag):
         out.append(f'  <text x="48" y="{by+32}" fill="{t["muted"]}" font-family="ui-monospace,monospace" font-size="11">{sz.strip()}</text>')
         out.append(f'  <rect x="{bx0}" y="{by+4}" width="{bw_max}" height="22" rx="4" fill="{t["bg"]}" stroke="{t["border"]}" stroke-width="0.8"/>')
         out.append(f'  <rect x="{bx0}" y="{by+4}" width="{bw:.1f}" height="22" rx="4" fill="{col}" opacity="0.9"/>')
-        out.append(f'  <text x="{bx0+bw_max+12}" y="{by+20}" fill="{t["fg"]}" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">{kl:.4f}</text>')
+        out.append(f'  <text x="{bx0+bw_max+12}" y="{by+20}" fill="{t["fg"]}" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">{kl:.3f}</text>')
 
     # Right panel: 128k decode tok/s across 49.6k, 73.5k, 98.0k
     out.append(f'  <text x="632" y="48" fill="{t["fg"]}" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">128k decode &#183; llama.cpp vs Strata fp16 / fp8 KV</text>')
