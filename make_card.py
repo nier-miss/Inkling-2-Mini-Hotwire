@@ -360,6 +360,11 @@ sha256sum -c SHA256SUMS
 A published hash turns "trust me" into a comparison. A scan report turns "probably fine" into a
 number you can reproduce.
 
+The source those 20 abliterated tensors come from was scanned as well - SC117's
+`Inkling-2-Mini-abliterated-Q6_K.gguf`, sha256 `eb9ce48604f3ceca6e860d473043efbad07d31c92c99360ab05f54763026d784`, which is the hash
+that repository publishes and the hash our local copy hashes to. Clean as of 2026-11-29 with gguf-radar
+0.1.3; output in `sc117-source-scan.json`.
+
 ## Attribution
 
 - **Weights:** Thinking Machines Lab - [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini), Apache-2.0.
