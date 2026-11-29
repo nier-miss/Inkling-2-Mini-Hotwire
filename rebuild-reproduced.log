@@ -48,3 +48,15 @@ SCOPE OF THIS TEST
   Reproducibility depends on the same toolchain: the 20 edited tensors are re-quantised
   to Q6_K, and a different llama.cpp quantiser build could in principle emit different
   bytes. Everything else in the file is copied verbatim, never re-quantised.
+
+PITFALLS, FOUND THE HARD WAY (Windows)
+  1. retag_verified.py resolves each spec entry's "file" relative to ITS OWN directory,
+     not the current directory. Rebuilding outside the repo therefore needs an absolute
+     path in the spec, or you get FileNotFoundError pointing at the repo folder.
+  2. If the target file is open in another process, the retag's final shutil.move fails
+     with PermissionError [WinError 32] and the file is left UNTAGGED (672 bytes short).
+     Comparing an untagged rebuild against SHA256SUMS then reports a mismatch that is
+     not a reproduction failure.
+  3. A shell chain ending in `|| echo "..."` returns 0 even when the step failed, so a
+     wrapper script can report success over a failed retag. Check the file size
+     (11432725280) and the hash, not the exit code.
