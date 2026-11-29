@@ -1,0 +1,45 @@
+Reference logits rebuild from the BF16 base -- reproducibility proof
+date:  2026-11-28 20:19
+base:  base-bf16.gguf  sha256 7074c9762e6769a608c7b23960a7fd2444880b1174a3910149749f6d01389aec
+existing ref sha256: acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4
+flags: -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512  (no explicit -ngl: let the loader fit)
+=========================================================
+0.25.803.845 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.30.659.661 I cmn          init: llama threadpool init, n_threads = 20
+0.35.214.049 I 
+0.35.214.524 I system_info: n_threads = 20 (n_threads_batch = 20) / 28 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.35.215.378 I perplexity: saving all logits to ref-bf16-wiki-regen.logits
+0.35.215.387 I perplexity: tokenizing the input ..
+0.35.489.890 I perplexity: tokenization took 274.495 ms
+0.35.490.470 I perplexity: calculating perplexity over 20 chunks, n_ctx=512, batch_size=512, n_seq=1
+1.59.474.383 I perplexity: 83.94 seconds per pass - ETA 27.97 minutes
+[1]5.2338,[2]6.4516,[3]5.9483,[4]6.5523,[5]6.6997,[6]7.0932,[7]7.5423,[8]7.6510,[9]8.1660,[10]8.4520,[11]8.3819,[12]8.3110,[13]8.3439,[14]8.6678,[15]8.3284,[16]8.1834,[17]8.1794,[18]7.7378,[19]7.7535,[20]7.6561,
+24.06.410.860 I Final estimate: PPL = 7.6561 +/- 0.27307
+
+
+rebuild rc=0  elapsed=1452s (24m12s)
+regen  sha256: bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1
+existing sha256: acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4
+byte-identical: NO
+regen size: 2040673380 bytes
+
+=== re-measuring IQ3_S against the REBUILT reference ===
+Mean PPL(Q)                   :   7.934820 ±   0.281560
+Mean PPL(base)                :   7.649507 ±   0.272281
+Mean PPL(Q)/PPL(base)         :   1.037298 ±   0.005438
+Mean PPL(Q)-PPL(base)         :   0.285313 ±   0.041874
+Mean    KLD:   0.048299 ±   0.001530
+
+
+=== INTERPRETATION (written after the run; NOT tool output) ===
+Size is identical to the byte (2,040,673,380 both), so tokenisation and chunking reproduce exactly.
+IQ3_S's own perplexity is identical to six decimals under both references (7.934820), so the model
+measurement is deterministic. What differs is the reference: PPL(base) 7.656958 (original logits) vs
+7.649507 (rebuilt logits), a shift of 0.007451.
+Consequence: regenerating the reference from the same BF16 base does NOT reproduce it bit-for-bit --
+the different offload/threading path changes the floating point -- and that shift alone moves the KL
+by 0.000375 (0.047924 -> 0.048299).
+So a KL figure here carries roughly +/-0.0005 from reference regeneration, on top of the +/-0.0015
+statistical error. Quote it at three significant figures (0.048), not four. The ordering across builds
+is unaffected. This also explains the 0.0004 gap previously seen between the in-place build (0.048330)
+and the shipped one (0.047924): it is reference variation, not a rebuild effect.

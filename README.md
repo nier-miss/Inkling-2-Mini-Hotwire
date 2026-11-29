@@ -557,6 +557,12 @@ each log is written by the runner from `sha256sum` immediately before the run, n
 attests which file was measured rather than proving it cryptographically. `sha256sum -c SHA256SUMS` is the
 independent check that the files on disk are the published bytes.
 
+**Precision of these figures.** The BF16 reference logits are *not* bit-reproducible: rebuilding them from
+`base-bf16.gguf` with the same corpus and chunking yields an identical file size but different floating-point
+values, which shifts `PPL(base)` by 0.0075 and the KL by 0.00038 (`kl-reference-rebuild.log`). A KL number
+here therefore carries about **±0.0005 from the reference alone**, on top of ±0.0015 statistical error, so
+read them at three significant figures — **0.048**, not 0.0479. The ordering between builds is unaffected.
+
 | build | KL vs BF16 base |
 |---|---|
 | **Hotwire IQ3_S** | **0.0479** |
@@ -838,6 +844,7 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `battery60-results.json`, `battery-all.json`, `battery60-*.log` | per-prompt grades and tallies for all four shipped builds + aligned control |
 | `spotcheck.py`, `vision_test.py` | hand-read refusal spot-check script (raw completions omitted from git) and vision compatibility check |
 | `kl-hotwire-*.log` | post-rebuild KL logs for the four **shipped** files; each stamped with its GGUF's SHA-256 |
+| `kl-reference-rebuild.log` | rebuild of the BF16 reference logits, and the measurement showing KL moves ±0.0005 with it |
 | `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
 | `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |
