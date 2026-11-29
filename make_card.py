@@ -328,6 +328,23 @@ The arms in these files decode at the settings the base model was trained and ca
 with `finish_reason: length`, that is the reasoning trace spending your token budget, not a broken file - raise
 `max_tokens`, or set `reasoning_effort` to `low` or `none` in `chat_template_kwargs`.
 
+## Rebuildable
+
+All four builds were rebuilt from their own ISTA-DASLab sources after publication, with the two
+documented commands (`rebuild.py`, then `retag_verified.py`), and each hashed to exactly its entry
+in `SHA256SUMS`:
+
+| rebuilt from | size | sha256 | matches `SHA256SUMS` |
+|---|---|---|---|
+| `ista-iq3s.gguf` | 11,432,725,280 | `edee66d1e181099960b9b58238b9ac4b749f4d1aef45a09c085c73308080812f` | yes |
+| `ista-iq3_xxs.gguf` | 10,623,578,912 | `151392ab73d60ea00120811396f250ddd8223c14bbdd9b4bd1549ec0178d12b1` | yes |
+| `ista-q2kxl.gguf` | 9,815,685,920 | `4bf2b2af6cb856b7eb4d368863025bc1946afea005fd9c7334dc642299b40c0f` | yes |
+| `ista-iq2_s.gguf` | 9,005,336,864 | `bd54de9f63244a75d5d3b65cba200ca2b5d4f215e21e474709a957ad92314453` | yes |
+
+Raw output in `rebuild-all4.log` (three files) and `rebuild-reproduced.log` (`IQ3_S`). Full hashes are
+in `SHA256SUMS`. You do not have to take a hash on trust: the scripts are in the GitHub repo, and the
+toolchain is pinned there (section 2).
+
 ## Check your download
 
 Every file here is scanned and hashed. `gguf-radar-scan.json` is the raw output of `gguf-radar 0.1.3`
