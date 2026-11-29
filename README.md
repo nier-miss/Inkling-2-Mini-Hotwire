@@ -195,6 +195,11 @@ All five shipped files, scanned with gguf-radar 0.1.3 — full machine-readable 
 For every file `expected_eof` equals `file_size` exactly: the file ends where the last tensor ends.
 `overlay_bytes` is what a payload appended after the last tensor would count as. It is zero.
 
+The source those 20 abliterated tensors come from - SC117's `sc117-q6k.gguf`, 23,489,841,504 B,
+not redistributed here - was scanned the same way and is also clean: `overlay_bytes` 0,
+`expected_eof` equal to `file_size`, template risk 0, no anomalies. Output in
+`sc117-source-scan.json`.
+
 **Then check the bytes you actually got.** `SHA256SUMS` lists all five files. If your hash matches,
 you have the same file that was scanned above — not a file that happens to have the same name.
 
@@ -920,6 +925,7 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `weightspace-null.log` | output of `weightspace_null.py`: quantisation-noise sigma-1 on the unedited tensors, and the 12.9x signal/noise ratio |
 | `gguf-radar-scan.json` | machine-readable scan of all five shipped files (gguf-radar 0.1.3): overlay=0, template risk=0 |
 | `gguf-radar-scan.log` | the same scan, console output |
+| `sc117-source-scan.json` | scan of SC117's source file (23.49 GB, not redistributed): overlay 0, template risk 0 |
 | `rebuild-reproduced.log` | the `IQ3_S` rebuild that reproduces its published hash |
 | `rebuild-all4.log` | the other three, same two commands, all matching `SHA256SUMS` |
 | `rebuild_all4.py` | the driver for that run, so it can be repeated |

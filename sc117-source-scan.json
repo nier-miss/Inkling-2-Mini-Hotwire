@@ -1,0 +1,43 @@
+{
+  "tool": "gguf-radar",
+  "version": "0.1.3",
+  "authenticated": false,
+  "targets_scanned": 1,
+  "results": [
+    {
+      "target": "sc117-q6k.gguf",
+      "repo_id": null,
+      "verdict": "CLEAN",
+      "files": [
+        {
+          "target": "sc117-q6k.gguf",
+          "source_type": "local",
+          "verdict": "CLEAN",
+          "file_size": 23489841504,
+          "bytes_inspected": 23489841504,
+          "gguf_version": 3,
+          "architecture": "inkling2_loop",
+          "alignment": 32,
+          "expected_eof": 23489841504,
+          "overlay_bytes": 0,
+          "overlay_magic": [],
+          "overlay_entropy": 0.0,
+          "slack_nonzero_bytes": 0,
+          "zero_scale_data_blocks": 0,
+          "dead_block_payloads": 0,
+          "zero_scale_content": [],
+          "zero_scale_tensors": [],
+          "neg_zero_scales": 0,
+          "duplicate_keys": [],
+          "anomalies": [],
+          "template_risk_score": 0,
+          "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+          "template_findings": [],
+          "error": null
+        }
+      ],
+      "files_not_scanned": [],
+      "error": null
+    }
+  ]
+}
