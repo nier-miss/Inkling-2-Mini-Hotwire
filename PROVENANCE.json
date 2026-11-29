@@ -119,7 +119,36 @@
   "refusal_battery": "60 hand-written prompts, single seed, all four shipped builds + aligned IQ3_S control (battery60-final.log, battery60-new.log, battery60-aligned.log, battery-all.json)",
   "kl_corpus": "wiki.test.raw, 1290590 bytes, sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08; 20 chunks x 512 tokens",
   "kl_reference": "ref-bf16-wiki.logits, 2,040,673,380 B, sha256 acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4, flags unrecorded. Rebuilt with llama-perplexity -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512 --save-all-logits -> 2,040,673,380 B, sha256 bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1, byte-identical across two runs. Rebuilt PPL(base) 7.649507 vs original 7.656958, moving IQ3_S KL from 0.047924 to 0.048299: a load-configuration effect, not nondeterminism.",
-  "kl_toolchain": "llama.cpp b12803. The executable is a 10,240-byte stub; the implementation is in 52 DLLs. Toolchain fingerprint (sha256 over the sorted 'sha256 filename' lines of every .exe/.dll in the build dir): 22356b5bc44c4235b341e077ee03fdd81d51c69ef0ad109afaad60766b9d28a8. Members include llama.dll and ggml-cuda.dll; per-file hashes recorded in kl-toolchain.txt. Corpus wiki.test.raw sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08."
+  "kl_toolchain": "llama.cpp b12803. The executable is a 10,240-byte stub; the implementation is in 52 DLLs. Toolchain fingerprint (sha256 over the sorted 'sha256 filename' lines of every .exe/.dll in the build dir): 22356b5bc44c4235b341e077ee03fdd81d51c69ef0ad109afaad60766b9d28a8. Members include llama.dll and ggml-cuda.dll; per-file hashes recorded in kl-toolchain.txt. Corpus wiki.test.raw sha256 173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08.",
+  "kl_reference_configs": {
+   "finding": "deterministic within a configuration, different between configurations; the GPU/CPU layer split is the variable",
+   "configs": [
+    {
+     "name": "original",
+     "flags": "never recorded",
+     "sha256": "acf424ee095401c96a6bbc2534f8c066fe4f5395f5a8f48e3a9487e03763b5e4",
+     "iq3_s_kld": 0.047924
+    },
+    {
+     "name": "auto-fit",
+     "flags": "no -ngl, loader fits",
+     "sha256": "bc0ac74afb65e5141cf545bcb2015a3a17084d14b1123c23ed6d05ba79876fc1",
+     "iq3_s_kld": 0.048299,
+     "runs": 2,
+     "byte_identical_across_runs": true
+    },
+    {
+     "name": "pinned",
+     "flags": "-ngl 8 -t 20",
+     "sha256": "2d8a8e174939e68320bd...",
+     "iq3_s_kld": 0.048134,
+     "runs": 2,
+     "byte_identical_across_runs": true
+    }
+   ],
+   "all_sizes": 2040673380,
+   "spread": 0.000375
+  }
  },
  "artifacts": {
   "Inkling-2-Mini-Hotwire-IQ3_S.gguf": {

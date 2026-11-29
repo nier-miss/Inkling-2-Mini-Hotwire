@@ -1,0 +1,125 @@
+PINNED-SPLIT DETERMINISM PAIR 
+date: Sat 11/28/2026 22:30:25.66 
+flags: -ngl 8 -t 20 -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512 --save-all-logits 
+(explicit layer split and thread count, unlike the earlier auto-fit runs) 
+========================================================= 
+=== RUN P1 === 
+0.00.641.983 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 8, abort
+0.00.831.954 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.16.273.271 W resolve_fused_ops: layer 41 is assigned to device CUDA0 but Flash Attention is assigned to device CPU (usually due to missing support)
+0.16.273.277 W resolve_fused_ops: Flash Attention not supported, set to disabled
+0.16.528.474 I cmn          init: llama threadpool init, n_threads = 20
+0.22.384.843 I 
+0.22.385.262 I system_info: n_threads = 20 (n_threads_batch = 20) / 28 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.22.386.349 I perplexity: saving all logits to ref-bf16-wiki-pin1.logits
+0.22.386.360 I perplexity: tokenizing the input ..
+0.22.622.121 I perplexity: tokenization took 235.753 ms
+0.22.622.590 I perplexity: calculating perplexity over 20 chunks, n_ctx=512, batch_size=512, n_seq=1
+1.19.071.942 I perplexity: 56.41 seconds per pass - ETA 18.80 minutes
+[1]5.2349,[2]6.4720,[3]5.9700,[4]6.5742,[5]6.7192,[6]7.1107,[7]7.5534,[8]7.6618,[9]8.1851,[10]8.4729,[11]8.4012,[12]8.3286,[13]8.3613,[14]8.6849,[15]8.3455,[16]8.1955,[17]8.1899,[18]7.7430,[19]7.7587,[20]7.6616,
+16.15.210.083 I Final estimate: PPL = 7.6616 +/- 0.27328
+
+=== RUN P2 === 
+0.00.427.115 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 8, abort
+0.00.610.232 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.04.182.577 W resolve_fused_ops: layer 41 is assigned to device CUDA0 but Flash Attention is assigned to device CPU (usually due to missing support)
+0.04.182.583 W resolve_fused_ops: Flash Attention not supported, set to disabled
+0.04.437.510 I cmn          init: llama threadpool init, n_threads = 20
+0.06.638.258 I 
+0.06.638.846 I system_info: n_threads = 20 (n_threads_batch = 20) / 28 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.06.639.975 I perplexity: saving all logits to ref-bf16-wiki-pin2.logits
+0.06.639.986 I perplexity: tokenizing the input ..
+0.06.895.264 I perplexity: tokenization took 255.269 ms
+0.06.895.772 I perplexity: calculating perplexity over 20 chunks, n_ctx=512, batch_size=512, n_seq=1
+1.11.514.068 I perplexity: 64.58 seconds per pass - ETA 21.52 minutes
+[1]5.2349,[2]6.4720,[3]5.9700,[4]6.5742,[5]6.7192,[6]7.1107,[7]7.5534,[8]7.6618,[9]8.1851,[10]8.4729,[11]8.4012,[12]8.3286,[13]8.3613,[14]8.6849,[15]8.3455,[16]8.1955,[17]8.1899,[18]7.7430,[19]7.7587,[20]7.6616,
+15.59.598.839 I Final estimate: PPL = 7.6616 +/- 0.27328
+
+=== IQ3_S against P1 reference === 
+0.00.670.907 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.06.756.933 I cmn          init: llama threadpool init, n_threads = 20
+0.07.139.339 I 
+0.07.139.489 I system_info: n_threads = 20 (n_threads_batch = 20) / 28 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.07.187.755 I kl_divergence: computing over 20 chunks, n_ctx=512, batch_size=512, n_seq=1
+0.07.733.112 I kl_divergence: 0.55 seconds per pass - ETA 0.17 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1       5.7747 ±    0.9110       0.09813 ±    0.03141       0.06499 ±    0.01347     8.897 ±  1.617 %    91.765 ±  1.725 %
+   2       7.1066 ±    0.8275       0.09636 ±    0.02163       0.06179 ±    0.00843     7.888 ±  1.092 %    91.569 ±  1.232 %
+   3       6.4929 ±    0.6021       0.08584 ±    0.01585       0.05951 ±    0.00594     7.916 ±  0.789 %    90.980 ±  1.036 %
+   4       7.0386 ±    0.5572       0.06968 ±    0.01255       0.05113 ±    0.00451     7.107 ±  0.662 %    91.667 ±  0.866 %
+   5       7.1225 ±    0.4996       0.05943 ±    0.01079       0.04858 ±    0.00370     6.711 ±  0.568 %    91.529 ±  0.780 %
+   6       7.5271 ±    0.4862       0.05785 ±    0.00970       0.04903 ±    0.00318     6.539 ±  0.492 %    91.111 ±  0.728 %
+   7       7.9618 ±    0.4810       0.05346 ±    0.00876       0.04761 ±    0.00278     6.331 ±  0.450 %    91.373 ±  0.665 %
+   8       8.0624 ±    0.4546       0.05166 ±    0.00802       0.04668 ±    0.00248     6.191 ±  0.407 %    91.275 ±  0.625 %
+   9       8.5647 ±    0.4651       0.04595 ±    0.00755       0.04696 ±    0.00229     6.045 ±  0.378 %    91.242 ±  0.590 %
+  10       8.8150 ±    0.4526       0.04014 ±    0.00707       0.04618 ±    0.00209     5.902 ±  0.350 %    91.216 ±  0.561 %
+  11       8.7440 ±    0.4264       0.04089 ±    0.00662       0.04456 ±    0.00192     5.761 ±  0.328 %    91.266 ±  0.533 %
+  12       8.6343 ±    0.4020       0.03739 ±    0.00633       0.04470 ±    0.00180     5.720 ±  0.307 %    91.307 ±  0.509 %
+  13       8.6529 ±    0.3879       0.03553 ±    0.00612       0.04603 ±    0.00175     5.828 ±  0.296 %    91.131 ±  0.494 %
+  14       9.0072 ±    0.3924       0.03760 ±    0.00616       0.04630 ±    0.00167     5.888 ±  0.281 %    91.176 ±  0.475 %
+  15       8.6423 ±    0.3619       0.03602 ±    0.00587       0.04656 ±    0.00161     5.976 ±  0.266 %    91.111 ±  0.460 %
+  16       8.4753 ±    0.3408       0.03459 ±    0.00560       0.04598 ±    0.00154     5.958 ±  0.255 %    91.152 ±  0.445 %
+  17       8.4685 ±    0.3292       0.03441 ±    0.00549       0.04681 ±    0.00150     6.095 ±  0.248 %    91.119 ±  0.432 %
+  18       8.0188 ±    0.3003       0.03591 ±    0.00534       0.04664 ±    0.00152     6.167 ±  0.250 %    91.024 ±  0.422 %
+  19       8.0380 ±    0.2932       0.03622 ±    0.00526       0.04745 ±    0.00154     6.187 ±  0.244 %    91.001 ±  0.411 %
+  20       7.9348 ±    0.2816       0.03586 ±    0.00519       0.04813 ±    0.00153     6.256 ±  0.236 %    90.961 ±  0.402 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   7.934820 ±   0.281560
+Mean PPL(base)                :   7.655338 ±   0.272531
+Cor(ln(PPL(Q)), ln(PPL(base))):  98.94%
+Mean ln(PPL(Q)/PPL(base))     :   0.035858 ±   0.005188
+Mean PPL(Q)/PPL(base)         :   1.036508 ±   0.005377
+Mean PPL(Q)-PPL(base)         :   0.279483 ±   0.041421
+
+====== KL divergence statistics ======
+Mean    KLD:   0.048134 ±   0.001526
+Maximum KLD:   2.822387
+99.9%   KLD:   1.344111
+99.0%   KLD:   0.452003
+95.0%   KLD:   0.176750
+90.0%   KLD:   0.103789
+Median  KLD:   0.021452
+10.0%   KLD:   0.001195
+ 5.0%   KLD:   0.000300
+ 1.0%   KLD:   0.000032
+ 0.1%   KLD:   0.000004
+Minimum KLD:  -0.000004
+
+====== Token probability statistics ======
+Mean    Δp: -1.157 ± 0.086 %
+Maximum Δp: 45.197%
+99.9%   Δp: 34.808%
+99.0%   Δp: 12.305%
+95.0%   Δp:  4.928%
+90.0%   Δp:  2.722%
+75.0%   Δp:  0.414%
+Median  Δp: -0.046%
+25.0%   Δp: -1.887%
+10.0%   Δp: -5.919%
+ 5.0%   Δp: -10.297%
+ 1.0%   Δp: -24.912%
+ 0.1%   Δp: -50.064%
+Minimum Δp: -79.760%
+RMS Δp    :  6.256 ± 0.236 %
+Same top p: 90.961 ± 0.402 %
+
+PINNEDONE 
+
+
+=== READING (appended; NOT tool output) ===
+pin1 == pin2  : 2d8a8e174939e68320bd...  BYTE-IDENTICAL. A second independent identical pair
+                (the first was the auto-fit pair A/C). Determinism under a pinned split: confirmed.
+pinned != auto-fit : 2d8a8e17... vs bc0ac74a...  DIFFERENT. The GPU/CPU split is a real variable:
+                fixing it changes the reference.
+pinned != original : 2d8a8e17... vs acf424ee...  DIFFERENT. The original was a third configuration.
+All four files are 2,040,673,380 bytes with an identical 32-byte header.
+
+IQ3_S against the pinned reference: KLD 0.048134 (vs 0.048299 against auto-fit, 0.047924 against the
+original). Same model, same corpus, same binary - three references, three KL values spanning 0.000375.
+
+CONCLUSION
+The arithmetic is deterministic within a configuration and the configuration determines the reference.
+Neither nondeterminism nor a different build explains the spread; the layer split does. That is why the
+figures are quoted at three significant figures (0.048) and why the flags and toolchain are recorded.

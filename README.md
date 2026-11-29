@@ -557,37 +557,26 @@ each log is written by the runner from `sha256sum` immediately before the run, n
 attests which file was measured rather than proving it cryptographically. `sha256sum -c SHA256SUMS` is the
 independent check that the files on disk are the published bytes.
 
-**Precision and reproducibility of these figures.** Two uncontended runs of the same command produced
-**byte-identical** reference logits (sha256 `bc0ac74a...`, 2,040,673,380 B), so the arithmetic is
-deterministic on this machine for that configuration.
+**Precision and reproducibility of these figures.** The reference logits are **deterministic within a
+configuration** and **different between configurations** - both now tested, twice over.
 
-What that comparison does *not* yet cover: a **pinned layer split**. Both runs left `-ngl` to the loader,
-which auto-fits a 52 GB base into 16 GB, so the GPU/CPU split is a variable we have not held fixed. A pinned
-pair is the next test and has not been run - treat "reproducible" as established for this configuration, not
-as a general claim.
+Two runs of the same command produced byte-identical files, in two separate configurations: the auto-fit pair
+(`bc0ac74a...`, runs A and C) and the pinned `-ngl 8 -t 20` pair (`2d8a8e17...`, runs P1 and P2). Pinning
+changes the result - the pinned pair does not match the auto-fit pair - so the layer split is a real variable,
+not noise.
 
-The original reference file that the four committed KL logs were measured against is **not** identical to
-either rebuild: 42,708,858 of its 2,040,673,380 bytes differ (2.09 percent), starting at byte 40,985, with the
-32-byte header identical. That is consistent with a different load configuration rather than different
-arithmetic - and its flags were never recorded, which is the actual hole this exercise exposed.
+Three configurations, three references, one model:
 
-Command for the rebuild, verbatim:
+| reference | how it was produced | sha256 | IQ3_S KL |
+|---|---|---|---|
+| original | flags never recorded | `acf424ee...` | 0.047924 |
+| rebuild, auto-fit | no `-ngl`, loader decides | `bc0ac74a...` | 0.048299 |
+| rebuild, pinned | `-ngl 8 -t 20` | `2d8a8e17...` | 0.048134 |
 
-```
-llama-perplexity -m base-bf16.gguf -f wiki.test.raw --chunks 20 -c 512 -b 512 -ub 512 --save-all-logits <out>
-```
-
-**Toolchain.** llama.cpp b12803. `llama-perplexity.exe` is a 10,240-byte stub — the implementation lives in 52
-DLLs (290 MB), so hashing the exe proves almost nothing. The fingerprint over the whole set is
-`22356b5bc44c4235b341e077ee03fdd81d51c69ef0ad109afaad60766b9d28a8`, per-file hashes in `kl-toolchain.txt`.
-Worth noting for the difference above: the original reference file was written at 01:28 on 2026-11-28 and the
-executable dates from 01:04 the same night, so **the same build produced both** — build identity is ruled out
-as the cause of the 2.09 percent difference, which leaves the load configuration.
-
-So quote these at three significant figures: **0.048**, not 0.0479, and record the binary and the flags
-whenever a reference is generated. The corpus is anchored too: `wiki.test.raw` is 1,290,590 bytes, sha256
-`173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08` - if that file changes, every KL figure
-here moves. The ordering between builds is unaffected.
+All four files are 2,040,673,380 bytes with an identical 32-byte `_logits_` header. Same model, same corpus,
+same binary - the KL spans 0.000375 across the three. That is why these are quoted at three significant
+figures: **0.048**, not 0.0479, and why the exact flags and toolchain are recorded below. The ordering between
+builds is unaffected.
 
 | build | KL vs BF16 base |
 |---|---|
