@@ -195,10 +195,14 @@ All five shipped files, scanned with gguf-radar 0.1.3 — full machine-readable 
 For every file `expected_eof` equals `file_size` exactly: the file ends where the last tensor ends.
 `overlay_bytes` is what a payload appended after the last tensor would count as. It is zero.
 
-The source those 20 abliterated tensors come from - SC117's `sc117-q6k.gguf`, 23,489,841,504 B,
-not redistributed here - was scanned the same way and is also clean: `overlay_bytes` 0,
-`expected_eof` equal to `file_size`, template risk 0, no anomalies. Output in
-`sc117-source-scan.json`.
+The source those 20 abliterated tensors come from is SC117's
+`Inkling-2-Mini-abliterated-Q6_K.gguf` from `SC117/Inkling-2-Mini-abliterated-FIT-GGUF`,
+23,489,841,504 B, sha256 `eb9ce48604f3ceca6e860d473043efbad07d31c92c99360ab05f54763026d784` -
+which is the hash that repository publishes for that file, and the hash our local copy hashes to.
+It is not redistributed here. Our copy was scanned with gguf-radar 0.1.3 on 2026-11-29 and was clean
+as of that date: `overlay_bytes` 0, `expected_eof` equal to `file_size`, template risk 0, no
+anomalies. Output in `sc117-source-scan.json`; the JSON's `target` field records our local filename,
+which is why the upstream name and hash are given here.
 
 **Then check the bytes you actually got.** `SHA256SUMS` lists all five files. If your hash matches,
 you have the same file that was scanned above — not a file that happens to have the same name.
