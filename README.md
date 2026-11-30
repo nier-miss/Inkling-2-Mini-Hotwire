@@ -949,7 +949,8 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 
 ## 13. Running without rebuilding: Botwire
 
-The four shipped files are ordinary GGUFs - they load in any engine that implements this model's architecture; llama.cpp and Strata 0.1.71 are the ones measured here. For a quick look, [github.com/nier-miss/Botwire](https://github.com/nier-miss/Botwire) is a small launcher: the shipped files, or the original ISTA files, straight to a running model. It reads the card's live free VRAM and offers only the context windows that fit inside the measured ladder in §8 - blocked options say why, unmeasured ones are labelled extrapolated - and it ships with the same llama.cpp builds behind the tables above. The current release is an alpha: tested on one RTX 5080. Smaller and older cards have been tested in menu simulation only, so their support is expected but not proven.
+> [!NOTE]
+> The four shipped files are ordinary GGUFs - they load in any engine that implements this model's architecture; llama.cpp and Strata 0.1.71 are the ones measured here. For a quick look, [github.com/nier-miss/Botwire](https://github.com/nier-miss/Botwire) is a small launcher: the shipped files, or the original ISTA files, straight to a running model. It reads the card's live free VRAM and offers only the context windows that fit inside the measured ladder in §8 - blocked options say why, unmeasured ones are labelled extrapolated - and it ships with the same llama.cpp builds behind the tables above. The current release is an alpha: tested on one RTX 5080. Smaller and older cards have been tested in menu simulation only, so their support is expected but not proven.
 
 ## Appendix A — the development refusal battery (8 prompts, superseded by the 60-prompt set in §8)
 
