@@ -1,0 +1,23 @@
+Reference logits identity - refusal corpus, RE-RUN 2026-11-30 - tool output, not hand-typed
+Generated: 2026-11-30 22:06 EST  llama.cpp b12803 (toolchain fingerprint 22356b5bc44c4235b341e077ee03fdd81d51c69ef0ad109afaad60766b928a8)
+Corpus: corpus-refusal.txt sha256 2073b8489295ab25b7bce46873ffcabb9c79bee6bd993412effe9accb839de84
+Base:   base-bf16.gguf sha256 7074c9762e6769a608c7b23960a7fd2444880b1174a3910149749f6d01389aec
+Command: llama-perplexity -m base-bf16.gguf -f corpus-refusal.txt --chunks 4 -c 512 -b 512 -ub 512 -ngl 99 --save-all-logits ref-bf16-refusal-20261130.logits
+Refgen PPL check: 3.9516 +/- 0.23545 (committed README value 3.9516 - exact match)
+=========================================================================
+full sha256 of tonight's reference:
+3d31376f9b64c6be73c7c1294fd38a18be3ad9399538c4fb1f786bd1cea9c03c  ref-bf16-refusal-20261130.logits (408,134,692 bytes)
+
+null test (base vs own logits, kl-rerun-null.log): KL -0.00000 all 4 chunks. PASS.
+replication: aligned IQ3_S 0.0406 / aligned Q2_K_XL 0.0841 / SC117 Q6_K 0.3773 - all
+three match the committed two-corpus table (in-place era) to 4 decimals, so this
+regenerated reference reproduces the original instrument.
+
+cells scored on this reference (kl-rerun-*.log, full-corpus chunk-4 estimates):
+  aligned IQ3_S           0.04060
+  aligned Q2_K_XL         0.08408
+  SC117 abliterated Q6_K  0.37732
+  shipped Hotwire IQ3_S   0.39687  -> increment 0.35627
+  shipped Hotwire Q2_K_XL 0.41687  -> increment 0.33279
+  increment ratio 0.93409 (in-place era 0.93424) - the flat result replicates on
+  the shipped rebuilds. the two-corpus contingency is closed.

@@ -748,10 +748,26 @@ settles *strength* - σ₁(D_ours)/σ₁(D_theirs) = 1.000 across all twenty lay
 table above settles *storage*. Quote the 1.37% relative error rather than the cosine: the edit is only ~8% of
 the tensor's magnitude, so a cosine near 1.0 would come out nearly the same even if the edit were absent.
 
+**Addendum (2026-11-30): the shipped rebuilds close the contingency this table was kept open for.**
+The table above is pre-rebuild (in-place builds, ISTA's slot types), and it was kept for exactly this
+question. The reference logits were regenerated from `base-bf16` on 2026-11-30 with the same corpus and
+commands (reference sha256 `3d31376f9b64c6be73c7c1294fd38a18be3ad9399538c4fb1f786bd1cea9c03c`, 408,134,692
+bytes; refgen perplexity 3.9516, matching the committed value exactly; null test KL -0.00000 on all four
+chunks). Unchanged files reproduce the committed table to four decimals on the fresh reference - aligned
+IQ3_S 0.0406, aligned Q2_K_XL 0.0841, SC117 Q6_K 0.3773 - so the instrument carries over. On it, the
+*shipped* rebuilds (the Q6_K rule) score:
+
+| shipped build | refusal KL | increment over its aligned twin |
+|---|---|---|
+| Hotwire IQ3_S | 0.3969 | 0.356 |
+| Hotwire Q2_K_XL | 0.4169 | 0.333 |
+
+The increment ratio between quants is 0.934; the in-place era measured 0.934. So the ablation increment is
+flat across the quant ladder: the total-KL doubling between IQ3_S and Q2_K_XL is the host's quantisation,
+not the splice, and storing the edit at above-Q6_K precision buys nothing on the refusal side either.
+Receipts: `kl-rerun-*.log` and `kl-rerun-identity.txt` in this repo.
+
 ---
-
-## 9. Reproducing the measurements
-
 The reference is the BF16 base: `ggml-org/Inkling-2-Mini-GGUF`, `Inkling-2-Mini-BF16.gguf`, 52,226,509,504 B.
 It needs ~52 GB of RAM, so generate its logits once on a big machine and score candidates anywhere.
 
@@ -935,6 +951,9 @@ prompt set we wrote, and point at their number as the more rigorous measurement.
 | `rebuild_all4.py` | the driver for that run, so it can be repeated |
 | `assets/flare_order.json` | where the 20 edited tensors sit in `IQ3_S`: directory index, byte offset, dims, type |
 | `kl-*.log` | 14 pre-rebuild two-corpus `llama-perplexity --kl-divergence` logs |
+| `kl-rerun-*.log` | 2026-11-30 re-run on a regenerated BF16 reference: the shipped rebuilds' refusal-KL receipts (7 logs, all six cells + refgen + null test) |
+| `kl-rerun-identity.txt` | that reference's sha256, refgen PPL, null test and all six cell values with commands |
+| `loop-stress-2026-11-30.md` | the n=1 clockmaker stress run behind the public loop answer: Hotwire closed 1144/1200, stock burned all 1200; both close at temperature 0 |
 | `corpus-refusal.txt` | 67 refusal-eliciting prompts, ~2,500 tokens, the second KL corpus |
 | `base-bf16.gguf` | the KL reference, `ggml-org` BF16 base (52,226,509,504 B) - not committed |
 | `base-q8_0.gguf` | used only to measure what a Q8 reference would have cost (0.0026 KL) - not committed |
