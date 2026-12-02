@@ -2,6 +2,7 @@ Reference generation replay - 2026-12-01
 Tool output + hashes; the 390 MB logits themselves are not committed.
 
 Engine: Botwire b12803 llama-perplexity.exe
+Owner reports MSI Afterburner locks on GPU core clock, memory clock, and voltage throughout the original reference generation, both replays, and the KL cells; lock values are not recorded here.
 Corpus: corpus-refusal.txt sha256 2073b8489295ab25b7bce46873ffcabb9c79bee6bd993412effe9accb839de84
 Model:  base-bf16.gguf sha256 7074c9762e6769a608c7b23960a7fd2444880b1174a3910149749f6d01389aec
 
