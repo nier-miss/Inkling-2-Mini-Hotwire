@@ -1,0 +1,23 @@
+Reference generation replay - 2026-12-01
+Tool output + hashes; the 390 MB logits themselves are not committed.
+
+Engine: Botwire b12803 llama-perplexity.exe
+Corpus: corpus-refusal.txt sha256 2073b8489295ab25b7bce46873ffcabb9c79bee6bd993412effe9accb839de84
+Model:  base-bf16.gguf sha256 7074c9762e6769a608c7b23960a7fd2444880b1174a3910149749f6d01389aec
+
+Original command (kl-rerun-identity.txt):
+  llama-perplexity -m base-bf16.gguf -f corpus-refusal.txt --chunks 4 -c 512 -b 512 -ub 512 -ngl 99 --save-all-logits ref-bf16-refusal-20261130.logits
+
+Replay command (twice, explicit seed):
+  llama-perplexity -m base-bf16.gguf -f corpus-refusal.txt --chunks 4 -c 512 -b 512 -ub 512 -ngl 99 --seed 0 --save-all-logits ref-bf16-refusal-replay-{a,b}.logits
+
+Results (tool logs in ref-replay-a.log and ref-replay-b.log):
+  original:  sha256 3d31376f9b64c6be73c7c1294fd38a18be3ad9399538c4fb1f786bd1cea9c03c  PPL 3.9516 +/- 0.23545
+  replay A:  sha256 3d31376f9b64c6be73c7c1294fd38a18be3ad9399538c4fb1f786bd1cea9c03c  PPL 3.9516 +/- 0.23545
+  replay B:  sha256 3d31376f9b64c6be73c7c1294fd38a18be3ad9399538c4fb1f786bd1cea9c03c  PPL 3.9516 +/- 0.23545
+
+All three are byte-identical. Reference drift = 0.00000 exactly.
+No KL rescoring is necessary: the scorer's input logits are byte-identical,
+so every cell's KL is unchanged. The ~0.01 increment gap cannot be
+reference-generation noise; the only unmeasured term remains SC117's
+Q6_K host bits (no aligned Q6_K twin).

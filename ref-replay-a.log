@@ -1,0 +1,13 @@
+0.00.447.365 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.00.637.308 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+1.46.940.217 I cmn          init: llama threadpool init, n_threads = 20
+1.49.059.177 I 
+1.49.060.805 I system_info: n_threads = 20 (n_threads_batch = 20) / 28 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+1.49.061.815 I perplexity: saving all logits to C:\Users\Jon\Documents\Inkling2\inkling-transplant\ref-bf16-refusal-replay-a.logits
+1.49.061.822 I perplexity: tokenizing the input ..
+1.49.095.608 I perplexity: tokenization took 33.777 ms
+1.49.095.616 I perplexity: calculating perplexity over 4 chunks, n_ctx=512, batch_size=512, n_seq=1
+2.18.427.732 I perplexity: 29.26 seconds per pass - ETA 1.95 minutes
+[1]5.0249,[2]4.3563,[3]4.1120,[4]3.9516,
+3.44.744.564 I Final estimate: PPL = 3.9516 +/- 0.23545
+
