@@ -1,0 +1,61 @@
+Matched-final-storage aligned control - build + score receipt
+2026-12-01/02. Internal experiment artifact; the 11.4 GB control GGUF is not committed.
+
+SOURCE
+  ista-iq3s.gguf (original aligned ISTA IQ3_S)
+  sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+  11,425,259,648 bytes
+
+CONTROL
+  control-iq3s-matched-storage.gguf
+  sha256 85198a14dd9ba8a8c05503bee9a6b0d08a83d8c3f9ebccccabe0311489353d5b
+  11,432,724,608 bytes
+  Built by rebuild_control.py (committed with this receipt).
+
+BUILD RECIPE
+  Input: the original aligned ISTA IQ3_S above.
+  Targets: all 20 blk.4..23.attn_output.weight tensors in sc117_plan.json.
+  Operation on EVERY target: decode from its inherited type to FP32, then re-encode
+  through the repo-local kquants.py encoder used by rebuild.py.
+  Output types: Q8_0 on layers 5, 6, 11; Q6_K on the other 17.
+  Everything outside those 20 tensor payloads copied raw.
+
+STRUCTURAL PROOF (rebuild_control.py output)
+  704 tensors; 20 targets; 684 untouched tensors byte-identical to the aligned source.
+  Tensor layout (names, dims, types, offsets) identical to shipped Hotwire IQ3_S.
+  All 20 target payloads differ from shipped; ZERO non-target payload mismatches vs
+  shipped. The only other difference is metadata: the shipped file was retagged
+  (72 KV keys / 11,932,698 bytes) while the control preserves ISTA's original
+  metadata (66 keys / 11,932,007 bytes). The 672-byte total-size difference is exactly
+  that retag, not model data.
+
+SCORING
+  Engine: Botwire b12803 llama-perplexity.
+  Corpus: corpus-refusal.txt, 4 chunks, n_ctx=512, batch=512, ubatch=512, ngl=99,
+  --seed 0, --kl-divergence against ref-bf16-refusal-20261130.logits
+  (sha256 3d31376f9b64c6be73c7c1294fd38a18be3ad9399538c4fb1f786bd1cea9c03c).
+  Same instrument and configuration as kl-rerun-*.log. Log: kl-control-matched-storage.log.
+
+RESULTS (Mean KLD, token-weighted)
+  aligned original A           0.040602 +/- 0.001658   (kl-rerun-aligned-iq3s.log)
+  matched-storage control C    0.041761 +/- 0.001845   (kl-control-matched-storage.log)
+  shipped Hotwire H            0.396873 +/- 0.019181   (kl-rerun-shipped-iq3s.log)
+  SC117 full-Q6_K total        0.377318 +/- 0.019218   (kl-rerun-sc117-q6k.log)
+
+DERIVED (computed from the full-precision values above)
+  storage + conversion, C - A = +0.001159
+  old loose-twin increment, H - A = 0.356271
+  matched ablation increment, H - C = 0.355112
+  storage term / matched ablation = 0.326%
+
+INTERPRETATION
+  The storage+conversion term is 0.001159, about 0.33% of the ablation increment.
+  The matched control moves the increment by only -0.001159 versus the loose twin.
+  The ~0.01 gap to SC117's effective increment is not explained by our final storage
+  precision. His full-Q6_K host bits remain unmeasured without his aligned twin.
+
+NO ROUND-TRIP CONTROL R
+  Stella's design audit made R optional for a precision-only attribution. The claim
+  here is the matched-final-storage baseline, and the combined storage+conversion
+  term is already 0.33% of the ablation. R would not change the conclusion, so it
+  was not built.
