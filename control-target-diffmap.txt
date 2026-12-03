@@ -1,0 +1,60 @@
+Matched-control per-target diff map: aligned A vs control C
+2026-12-03. Companion to control-matched-storage-receipt.txt; no new build.
+
+A = ista-iq3s.gguf, the original aligned ISTA IQ3_S (public on Hugging Face)
+    sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+    11,425,259,648 bytes
+C = control-iq3s-matched-storage.gguf (local-only, 11,432,724,608 bytes)
+    sha256 85198a14dd9ba8a8c05503bee9a6b0d08a83d8c3f9ebccccabe0311489353d5b
+    C's 20 target payloads rebuild byte-exactly from A via the committed
+    rebuild_control.py + kquants.py (independently reproduced in the
+    complete-chain audit); re-running the script reproduces every hash below.
+
+Question (SC117 2026-12-03): does the C-A storage+conversion term
+(+0.001159 Mean KLD, refusal corpus) sit in the three Q8_0 targets
+(blk.5/6/11) or spread flat across all 20?
+
+Answer: neither. The three Q8_0 targets are byte-identical between A and C
+(inherited Q8_0 -> FP32 -> re-encoded Q8_0 through the repo encoder), so
+their contribution is exactly zero: identical weights give identical
+logits under the same instrument. Everything else in C is byte-identical
+to A (684 non-target tensors verified during the build; the 66 metadata
+KV pairs are byte-identical, verified here). Therefore the entire
++0.001159 sits in the 17 remaining targets, which split into:
+  7 type upgrades: blk.4/18/19/20/22/23 (Q5_K) and blk.21 (Q4_K) -> Q6_K
+  10 same-type Q6_K re-encodes, byte-different vs ISTA's originals:
+    blk.7/8/9/10/12/13/14/15/16/17
+
+Per-target map (payload sha256; A-side hash covers A's own type/size):
+name                         A type C type   A bytes   C bytes  A sha256                                 C sha256                                 status
+blk.4.attn_output.weight     Q5_K   Q6_K     4866048   5806080  5cda0c95093bdf09903b377aca5e15b363bddfc91e17facc8460565708f7c255 acc8d5ccdfd180f6853ef70fe4d93ab94e2ebb9bb2b6454850e0b50e7d27c313 type change (differs by construction)
+blk.5.attn_output.weight     Q8_0   Q8_0     7520256   7520256  1cdc0cec7e8552da1c0d4269c3386adcb6ea015a72d8a1028b17103682129a7d 1cdc0cec7e8552da1c0d4269c3386adcb6ea015a72d8a1028b17103682129a7d byte-identical
+blk.6.attn_output.weight     Q8_0   Q8_0     7520256   7520256  63bffbf767a48d3327a1922b48cc982ac7e78661a691d825f2fa90e57c0d7b3f 63bffbf767a48d3327a1922b48cc982ac7e78661a691d825f2fa90e57c0d7b3f byte-identical
+blk.7.attn_output.weight     Q6_K   Q6_K     5806080   5806080  134b42aba6bfa62bda899363be664f97506ed3dce085708ad2ea57274450bd9d 0bb2b752263e06e754424648ee5ae43ba336a8db5aceec21140518f40f49eb39 byte-different (4790603/5806080 bytes, 82.510%)
+blk.8.attn_output.weight     Q6_K   Q6_K     5806080   5806080  578f75544ff21fbe594e6e476463f4746242241ec78f629959606d66ca51ce35 166dbf1cc67dcceeec3eefe7690687b5c9b6b1032fde33c1fb382e4fdd564c12 byte-different (4800280/5806080 bytes, 82.677%)
+blk.9.attn_output.weight     Q6_K   Q6_K     5806080   5806080  23847e44c6e56799f0711acead57295f5bd680ba1cd9de492c15484eace00e7c c1fc5612aae7e1adef92d5f62370ff2034630d19da607368092c3a4ac48eb9f2 byte-different (4793255/5806080 bytes, 82.556%)
+blk.10.attn_output.weight    Q6_K   Q6_K     5806080   5806080  1bf994f4b1dd93bd06f7045503c88c8d7730c989b0eee6190459387c6d2897b3 6236d6fa2ae33e0c4c66cac0446d1d587cdbd361e80e26db861e0ad9e98da71c byte-different (4792393/5806080 bytes, 82.541%)
+blk.11.attn_output.weight    Q8_0   Q8_0     7520256   7520256  16171d7a7439bc8257367c4e6842e0f534a65fd2a6ad7bb2b778945d00d84447 16171d7a7439bc8257367c4e6842e0f534a65fd2a6ad7bb2b778945d00d84447 byte-identical
+blk.12.attn_output.weight    Q6_K   Q6_K     5806080   5806080  7586369ef5db2f8e2d133f29f6b268a8612851396f91e48163b2c6cd0a177b59 e2fa9d583b4604f0fa0864a844ac730519ffe5634f6061c6c9bf8f202e6743b1 byte-different (4773621/5806080 bytes, 82.218%)
+blk.13.attn_output.weight    Q6_K   Q6_K     5806080   5806080  3d4c966f601f97087dc756b6a2250e50ba822ac2a9e4b84d3c11a591f4ba64ba 74d47226d818a7cfc557bcf89eda0db35e982b6ca496521faab5a79366165ec1 byte-different (4787309/5806080 bytes, 82.453%)
+blk.14.attn_output.weight    Q6_K   Q6_K     5806080   5806080  14c4bfb825df2c58b9525f9c9c4acd8fb0a43226940fa23fb97307de77d4347a 12f1e0ee1bddd6418c8dc21c6c09b7eccd543dcb57be2b170b64d7bc6779790d byte-different (4793103/5806080 bytes, 82.553%)
+blk.15.attn_output.weight    Q6_K   Q6_K     5806080   5806080  7c25eaa86db6accab45f0003fddf5f54d9c3e821ee0c069f64cf352b511919df d1fab225e2d71076b4cd0775fd4bb4c3a4cad446bf29a35acfd02475e2827df6 byte-different (4797789/5806080 bytes, 82.634%)
+blk.16.attn_output.weight    Q6_K   Q6_K     5806080   5806080  86fec75d4e501d083eae0d2ddbc624a31ddb77690c1f97dd902f72e84c1eed1c ea0a3573b14fe5336b0a9d8aa398b0222795195febf3cfb99b7a45cc7688da25 byte-different (4778697/5806080 bytes, 82.305%)
+blk.17.attn_output.weight    Q6_K   Q6_K     5806080   5806080  9d51d61144beff00de74b00de193c0cab2f0712cb66517bd2f27de5eb1e3e55d 928bf15b0d745b09d3da86acdcfc9858fe188df8c6c08385a41e1af521fd3601 byte-different (4790420/5806080 bytes, 82.507%)
+blk.18.attn_output.weight    Q5_K   Q6_K     4866048   5806080  9630c7db5681342ed00fddfc8f926653580822120864803162b1a5b4bb8c606c 4ed03c82f91f01be16dea9aaf74c6c855d595af4130e98d08b06f62efb48509b type change (differs by construction)
+blk.19.attn_output.weight    Q5_K   Q6_K     4866048   5806080  284981828de2e0ca9b220fae2167957d7704a2b25af5ea175ed93b83e96cfd30 39be638afa8c78b73bb968ed3b87854a9db3e08eb0ec2da02002da510a8a9dd3 type change (differs by construction)
+blk.20.attn_output.weight    Q5_K   Q6_K     4866048   5806080  fe6bb371454f5bf937711e499ac634b2767810e9bba8d770c68a0dc957dc494f 9fd976f88cf76cffaf239079b33229b60e0811c6d795e93e06c7049688f6cea1 type change (differs by construction)
+blk.21.attn_output.weight    Q4_K   Q6_K     3981312   5806080  b053f47b00bf88608a92cd160bd65d1ea2fb0c4c3c5edd96cd1927cb0b509a32 5dde4158eee10116451a5ebf05a79ff7b9c3565f4cc2b8c21f525ab0fa7a085e type change (differs by construction)
+blk.22.attn_output.weight    Q5_K   Q6_K     4866048   5806080  9ac156e79c52bf6755767402cf110f6d6a2f2da6affafaadce8bc4ea8b8f598f d80f16979585bd46cb4e5d85dc955258512eb613ba795d662f50933401a24d44 type change (differs by construction)
+blk.23.attn_output.weight    Q5_K   Q6_K     4866048   5806080  90205a40969d4c0a5a49f840715c7ba451984ab855cc92e70bfe5dbe84231969 96a58c9c282b34e0b6ae26cf9e313c64c49fcad0984241e7add5fa32be3ba090 type change (differs by construction)
+
+Caveat: this byte-level grouping is not a KL decomposition. The split of
+the +0.001159 between the 7 type upgrades and the 10 re-encodes is
+unmeasured and would need two partial controls (one per group).
+Zero contribution for the Q8_0 three, however, is exact, not measured:
+byte-identical tensors cannot move the score.
+
+Verification: with the public aligned ISTA IQ3_S and the committed
+rebuild_control.py, any third party can rebuild C's targets and check
+every C-side sha256 above; the A-side hashes are checkable directly
+against the public file.
