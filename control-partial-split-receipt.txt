@@ -1,0 +1,126 @@
+Partial-control split of the C-A storage+conversion term
+2026-12-03. Companion to control-matched-storage-receipt.txt and
+control-target-diffmap.txt. The 11.4 GB partial GGUFs are not committed.
+
+QUESTION (SC117 2026-12-03, thread)
+"The 7 upgrades carry it. does the diffmap show that per tensor, or is it inferred
+from the byte map?" The diffmap is a per-tensor BYTE map; per-tensor or per-group
+KL attribution was unmeasured (stated in its caveat). This receipt measures the
+per-group split.
+
+BUILDS (rebuild_partial.py, committed with this receipt)
+Source A = ista-iq3s.gguf, the original aligned ISTA IQ3_S
+  sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+  11,425,259,648 bytes
+P7  = A with ONLY the 7 type upgrades applied (blk.4/18/19/20/22/23 Q5_K and
+      blk.21 Q4_K -> Q6_K via the repo kquants.py); the 10 same-type Q6_K targets
+      and the 3 Q8_0 targets stay A's original bytes.
+  control-iq3s-partial-upgrades7.gguf
+  sha256 e4e5fffb8553daca03b7e661df4abea1daa5976f59f7c4d54f7c30649d9c3eca
+  11,432,724,608 bytes
+P10 = A with ONLY the 10 same-type Q6_K re-encodes applied (blk.7/8/9/10/12/13/
+      14/15/16/17, decode -> FP32 -> re-encode Q6_K); the 7 upgrade targets and
+      the 3 Q8_0 targets stay A's original bytes.
+  control-iq3s-partial-reencodes10.gguf
+  sha256 864f751af543afb074aa0271f8d20256ec01126c755d2ebdb7573449b9cc918b
+  11,425,259,648 bytes (layout identical to A; no type changes)
+
+  Exhaustive note: C's change-set is the 7 upgrades + the 10 re-encodes + the
+  3 Q8_0 re-encodes, and the Q8_0 three are byte-identical to A
+  (control-target-diffmap.txt), contributing exactly zero. The two partials
+  therefore cover the entire C-A term; there is no third group to measure.
+
+STRUCTURAL PROOF (rebuild_partial.py output, both builds)
+  697 / 694 non-group payloads byte-identical to A, zero mismatches.
+  Every group payload byte-identical to the full control C's corresponding
+  target (7/7 and 10/10): the partials are exact subsets of the audited
+  control's changes, same encoder path from the same source. C's own payload
+  set was independently reproduced in the complete-chain audit.
+  Metadata: A's original 66 KV pairs, byte-exact, in both partials.
+
+SCORING (same instrument as every cell in this thread)
+  Botwire b12803 llama-perplexity, corpus-refusal.txt, 4 chunks, n_ctx=512,
+  batch=512, ubatch=512, ngl=99, --seed 0, --kl-divergence against
+  ref-bf16-refusal-20261130.logits
+  (sha256 3d31376f9b64c6be73c7c1294fd38a18be3ad9399538c4fb1f786bd1cea9c03c).
+  Logs: kl-partial-upgrades7.log, kl-partial-reencodes10.log,
+  kl-partial-reencodes10-rerun.log (fresh-process reproduction).
+
+RESULTS (Mean KLD, token-weighted)
+  aligned original A          0.040602 +/- 0.001658   (kl-rerun-aligned-iq3s.log)
+  P7   upgrades only          0.041025 +/- 0.001794   -> d7  = +0.000423
+  P10  re-encodes only        0.041918 +/- 0.001839   -> d10 = +0.001316
+  C    both (full control)    0.041761 +/- 0.001845    -> dC  = +0.001159
+
+DERIVED (from the full-precision values above)
+  d7 + d10 = +0.001739; interaction dC - (d7 + d10) = -0.000580.
+  Isolated shares of the pair-sum: upgrades 24.3%, re-encodes 75.7%.
+  P10 alone sits +0.000157 ABOVE the full control C.
+  Versus the matched ablation increment 0.355112: d10 = 0.371%, d7 = 0.119%,
+  dC = 0.326%.
+
+WINDOW AND ROW SEMANTICS (instrument, verified 2026-12-03)
+  The scorer's chunk table rows are CUMULATIVE, not independent slices: row k
+  is the running statistic over the first k x 512 tokens. Proof: a plain
+  perplexity run with --chunks 2 ends at PPL 4.5856 +/- 0.40241, exactly the
+  4-chunk table's row 2 (kl-achunks2-pplonly.log vs kl-rerun-aligned-iq3s.log).
+  The KL scorer is locked to the reference's chunk structure: requests with
+  --chunks 1 and --chunks 2 still report "computing over 4 chunks" (the
+  reference was generated over 4; alignment forces it).
+  The 4-chunk window is the ENTIRE refusal corpus: a --chunks 8 request
+  computes over 4 chunks and stops (kl-achunks8 check). So "Mean KLD" is the
+  whole-corpus token-weighted mean, exactly as every table in this thread
+  has labeled it.
+
+PREFIX ANALYSIS (deltas vs A at each cumulative row; rows 1-3 derive from the
+  printed 5-decimal chunk values and carry ~+/-0.00001 rounding, row 4 from
+  the 6-decimal finals; interaction column = dC - (d7 + d10), the same
+  convention as DERIVED: positive = combined exceeds the sum = super-additive)
+  tokens    d7          d10         dC          interaction    d10>d7   P10>C
+    512   -0.000410   +0.000050   +0.000190   super (+0.000550)  yes     no
+   1024   +0.000940   +0.001620   +0.002600   super (+0.000040)  yes     no
+   1536   +0.000840   +0.001610   +0.002060   sub (-0.000390)    yes     no
+   2048   +0.000420   +0.001320   +0.001160   sub (-0.000580)    yes     yes
+  Robust: d10 > d7 at ALL FOUR prefixes - the re-encodes carry more than the
+  upgrades at every point in the corpus. Fragile: the pooled P10-C ordering
+  (+0.000157) is negative over the first 75% of the corpus and flips only
+  when the final quarter is included; the interaction sign is super-additive
+  over the first half, sub-additive over the second (the pooled value -0.000580
+  is sub-additive, matching DERIVED). At 512 tokens d7 is even negative - the
+  upgrades alone slightly IMPROVE KL there.
+
+INTERPRETATION
+  The inference "the 7 upgrades carry it" is backwards, and window-robustly
+  so: the 10 same-type Q6_K re-encodes carry a larger isolated delta than the
+  7 type upgrades at every corpus prefix, so the C-A term is mostly
+  conversion noise from the re-encode, not the storage-type upgrades.
+  Two window-level facts should NOT be read as corpus-stable: the
+  sub-additivity of the pair (interaction -0.000580 pooled, sign flips across
+  prefixes) and the pooled ordering P10 > C (+0.000157, negative over the
+  first 75% of the corpus). Isolated deltas are a decomposition tool, not
+  additive causes.
+  The directional conclusion stands: whichever group carries it, the whole
+  term is at most ~0.4% of the ablation increment, so encoder/precision drift
+  cannot explain any part of the twin gap.
+  Per-TENSOR KL attribution remains unmeasured: it would need 20 single-tensor
+  partial builds. Per-group is what this thread's question required.
+
+DETERMINISM NOTE
+  Every cell above is one deterministic evaluation of a fixed build against a
+  fixed reference on a fixed corpus (reference drift 0.00000 proven; scorer
+  stats reproduce exactly across fresh processes). P10 was re-scored in a
+  fresh process and reproduced 0.041918 +/- 0.001839 exactly
+  (kl-partial-reencodes10-rerun.log). The +/- values are cross-chunk
+  dispersion of the KLD statistic, not run-to-run noise; the deltas between
+  builds are exact properties of those builds, the same standing as every
+  increment already published from this instrument. Determinism proves
+  reproducibility on this corpus, NOT robustness across corpora or windows:
+  the prefix table above demonstrates concretely which orderings are
+  window-stable (d10 > d7, all four prefixes) and which are not (P10 > C,
+  and the interaction sign).
+
+VERIFICATION
+  With the public aligned ISTA IQ3_S and the committed rebuild_control.py +
+  rebuild_partial.py + kquants.py, any third party can rebuild P7 and P10,
+  check their sha256s, confirm each group payload equals the full control's,
+  and reproduce both scores against the same reference recipe.
