@@ -10,7 +10,9 @@ Everything else is rebuild_control.py's pipeline: same parse, same encoders, A's
 preserved byte-exact. The re-encoded payloads must match the full control C byte-for-byte
 (same source, same encoder path), which ties each partial to the audited control.
 
-Usage: python rebuild_partial.py <aligned.gguf> <out.gguf> <plan.json> <control.gguf> <upgrades7|reencodes10>
+Usage: python rebuild_partial.py <aligned.gguf> <out.gguf> <plan.json> <control.gguf> <upgrades7|reencodes10|layer#>
+  The last argument is a named group or a bare layer number (single-tensor mode:
+  A + only that tensor's control payload; everything else A's original bytes).
 """
 import hashlib
 import json
@@ -23,10 +25,14 @@ from gguf import quants, GGMLQuantizationType as QT
 import kquants
 
 SRC, OUT, PLAN, CONTROL, GROUP = sys.argv[1:6]
-assert GROUP in ("upgrades7", "reencodes10")
 UPG7 = {"4", "18", "19", "20", "21", "22", "23"}
 RE10 = {"7", "8", "9", "10", "12", "13", "14", "15", "16", "17"}
-GROUP_LAYERS = UPG7 if GROUP == "upgrades7" else RE10
+if GROUP in ("upgrades7", "reencodes10"):
+    GROUP_LAYERS = UPG7 if GROUP == "upgrades7" else RE10
+else:
+    n = str(int(GROUP))
+    GROUP_LAYERS = {n}
+    GROUP = "tensor%s" % n
 
 ENC = {QT.Q6_K: kquants.encode_q6_K}
 

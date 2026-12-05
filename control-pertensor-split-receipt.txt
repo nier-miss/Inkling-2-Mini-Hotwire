@@ -1,0 +1,86 @@
+Per-tensor split of the C-A storage+conversion term (single-tensor partials)
+2026-12-03/04. Companion to control-partial-split-receipt.txt and
+control-target-diffmap.txt. The 11.4 GB partial GGUFs are not committed;
+each is rebuildable and its sha256 is listed below.
+
+DESIGN
+  For each of the 17 non-Q8_0 target tensors: build Pi = A + ONLY that
+  tensor's control payload (rebuild_partial.py single-tensor mode), verify
+  703 non-group payloads byte-identical to A and the one group payload
+  byte-identical to the audited control C, score on the thread instrument,
+  record, delete. Layers 5/6/11 (Q8_0) are excluded by construction: their
+  control payloads are byte-identical to A (control-target-diffmap.txt), so
+  their contribution is exactly zero - stronger than a measurement, not weaker.
+
+INSTRUMENT
+  Botwire b12803 llama-perplexity, corpus-refusal.txt, 4 chunks (= the entire
+  corpus), n_ctx=512, batch=512, ubatch=512, ngl=99, --seed 0, --kl-divergence
+  against ref-bf16-refusal-20261130.logits (sha256 3d31376f...). Baseline
+  A = 0.040602 +/- 0.001658 (kl-rerun-aligned-iq3s.log). Determinism check:
+  blk.4 was scored twice during the run session (a preliminary smoke test,
+  then the driver) and both printed 0.041046; the committed log
+  kl-pertensor-blk4.log is the driver's score - the smoke run was in-session
+  and its log was overwritten by the driver's, so the double-score rests on
+  the session record, not two on-disk logs.
+  Logs: kl-pertensor-blk*.log (17 files). Results: pertensor-results.jsonl.
+  Driver: pertensor_driver.py; builder: rebuild_partial.py (single-tensor mode
+  added with this receipt).
+
+PER-TENSOR TABLE (delta_i = MeanKLD(Pi) - MeanKLD(A); prefix columns are the
+delta at each cumulative corpus row, 5-decimal values for rows 1-3; 'stable'
+= same sign at all four prefix deltas AND every prefix |delta| > 5e-5)
+  layer  group      delta_i     p512      p1024     p1536     p2048    stable  partial sha256
+  blk.4  upgrade  +0.000444  -0.00045  +0.00090  +0.00082  +0.00045   no   382189bd019f7fc49c5a715193b044f175d1d47e711259cf494b9867530e6ab4
+  blk.7  reencode +0.000438  -0.00124  -0.00001  +0.00097  +0.00044   no   498026eebd77a0fea3d12ab95a5383e6e964141f8a1b51cd41291a1b5859f4fb
+  blk.8  reencode +0.000407  -0.00010  +0.00090  +0.00080  +0.00041   no   87a0e3180a2ceeb92a6eb899e0adc060c9ef81033d5c80ff3f2e4d017cd8daa6
+  blk.9  reencode +0.001055  +0.00093  +0.00150  +0.00158  +0.00106   yes  ff414a42064d666561650626960deb447e91558360f4e5b2729a1239062b9881
+  blk.10 reencode +0.000388  -0.00077  +0.00023  +0.00064  +0.00039   no   c35f0d091996e8c5bc2ade1b10441ccc7d26fd4d9c3f84ba620b4d6fbd9c315f
+  blk.12 reencode -0.000341  +0.00032  +0.00019  -0.00001  -0.00034   no   310a155b10347e8fdcaf83cbdf15b38d060e3942a20e710b88f4585dc816c96b
+  blk.13 reencode -0.000381  -0.00019  -0.00075  -0.00030  -0.00038   yes  4725479c56cd7fce34ad4464696783b4e22d92a2a9a0f16e86478f9e8c57cf51
+  blk.14 reencode -0.000202  -0.00045  -0.00015  +0.00025  -0.00020   no   709de547b401a56efcb3089f53de5f95e496d5173483abd5366064a36a3f7daf
+  blk.15 reencode -0.000331  +0.00005  -0.00034  +0.00000  -0.00033   no   22d5d1a920d1a6f387a78d9b60e3294846293c320673e0daf230bf1c1a7a68ee
+  blk.16 reencode -0.000142  -0.00030  -0.00041  -0.00001  -0.00014   no   28dd454ff8ac8ddc80916d07966eba8f7b4a8b2acd820ae5d7c0f47db5d0f232
+  blk.17 reencode -0.000545  -0.00051  -0.00128  -0.00060  -0.00054   yes  ed0ec887b62e7699e63b12800bb3b2858b37754c6cb4737b0f622598586a99fc
+  blk.18 upgrade  -0.000029  -0.00006  -0.00003  +0.00000  -0.00003   no   a613f54c2df365a3d67f622ce1d3fe4bbea610d06588bd9d6168b940309a763b
+  blk.19 upgrade  -0.000016  -0.00011  -0.00010  -0.00004  -0.00001   no   c243dffd0719d036a295625dbbfbdf46824ab4ad6d4da04739a321e65b8e4db3
+  blk.20 upgrade  +0.000032  -0.00004  -0.00002  -0.00002  +0.00003   no   72572d8314a32426849c14a280eb3b2d38a4b0af0b3a85489f935299d80b6438
+  blk.21 upgrade  -0.000024  +0.00004  +0.00002  +0.00001  -0.00002   no   f59a0c9bdb2b8df5a64a6a2c3e0a3b4871a37e4fdd38b7e6735eadec77fbb381
+  blk.22 upgrade  +0.000037  -0.00002  +0.00002  +0.00001  +0.00004   no   5fe694c08c63e90be2e77642ecda1243c146149c426e448582fd297536512a1d
+  blk.23 upgrade  +0.000048  +0.00001  +0.00006  +0.00006  +0.00005   no   e37d1c7927bbe462eb6dda0ea92bfd58ba0ace55e5c65b9a9374cdd6f8b12bec
+
+AGGREGATES (individual sums vs the pooled group cells of the partial-split receipt)
+  upgrades:  individual sum +0.000492  vs pooled d7  +0.000423  (interaction -0.000069)
+  reencodes: individual sum +0.000346  vs pooled d10 +0.001316  (interaction +0.000970)
+  all 17:    individual sum +0.000838  vs pooled dC  +0.001159  (interaction +0.000321)
+  blk.4 + blk.9 alone: +0.001499, MORE than the entire C-A term (+0.001159);
+  the other fifteen individually sum to -0.000661.
+
+FINDINGS
+  1. Two tensors carry the term between them: blk.4 (+0.000444, the largest
+     upgrade) and blk.9 (+0.001055, the largest re-encode) sum to +0.001499,
+     exceeding the whole matched term; the remaining fifteen individually
+     offset it by -0.000661.
+  2. blk.9 is the only LARGE prefix-stable tensor (positive at all four
+     corpus rows). blk.13 and blk.17 are prefix-stable NEGATIVES: individually
+     those re-encodes improve KL. blk.4 is window-shaped (negative at 512
+     tokens, positive through the middle).
+  3. Interactions are material at every level of the decomposition, dominating
+     the re-encode group: the ten re-encodes individually sum to +0.000346 but
+     pool to +0.001316; the late cluster (blk.12-17) is individually negative
+     on the full corpus (three of them flip sign at early prefixes). Isolated
+     single-tensor deltas are a decomposition tool, not additive causes -
+     the same caveat as the group split, now demonstrated at the finest grain.
+
+CAVEATS (unchanged from the group split, sharpened)
+  Individual deltas live at 1e-5..1e-3 against cross-chunk dispersion
+  +/-0.0018: every cell is deterministic and exact, but pairwise orderings
+  among the small deltas are window-fragile - only the three tensors marked
+  stable hold their sign across the corpus. All claims are corpus-local
+  (one corpus, one reference).
+
+VERIFICATION
+  With the public aligned ISTA IQ3_S, the committed rebuild_partial.py
+  (single-tensor mode), and kquants.py, any third party can rebuild any
+  Pi, match its sha256 above, and reproduce its score against the same
+  reference recipe. The 17 partials were deleted after scoring; only the
+  logs, jsonl and this receipt are kept.
